@@ -8,7 +8,12 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-064 | Medel | Väntar på svar | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Fråga: ska den nya bilen ersätta dagens? Rekommendation: ja. |
+| B-069 | Hög | Öppen | Spelet hackar (ägaren 2026-12-22). Mätt: auto-grafiken pendlar och bygger om grafikprogram, himlens spegling räknas om med stopp i skymningen, dyr buffert för glöd och kantutjämning, skuggor för allt, stadsbygge som tar mer tid när det redan går långsamt. Se `docs/screenshots/lyft/README.md`. |
+| D-070 | Hög | Väntar på svar | Kamera och avklippta hus: lägre kamera (cirka 45–50°) och något bättre än mörka lådor där hus klipps bort. Prova 2–3 varianter bakom länkar. |
+| F-071 | Hög | Öppen | Förberäknat ljus för hela kartan (byggs i förväg): mörkare i hörn och under fasader, lyktornas och fönstrens ljus på mark och väggar. Snyggare och billigare än i dag, eftersom husens skuggor inte behöver räknas varje bild. Bygger på D-070. |
+| F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
+| D-073 | Medel | Öppen | Föremål och hus i samma klass som nya bilen: lyktor, bänkar, cyklar, cykelställ, skyltar, portar, fönster och kiosker i 3D Builds. Bygger på D-064. |
+| D-064 | Medel | Öppen | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Ägaren 2026-12-22: den nya bilen är bättre. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
@@ -45,16 +50,21 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 Ögonblicksbild; varje agent bygger sitt eget förslag från backloggen.
 
 - Prioriterat för: ägarens önskemål först, sedan designdokumentets plan.
-- **A** – starkaste modellen, medel nivå – Alla bilar från 3D Builds – väntar på svar
-  - D-064 – Den nya personbilen som standard, sedan polisbil, kombi, småbil och sportbil.
-  - Fråga: Ska den nya bilen ersätta dagens? Rekommendation: ja.
-- **B** – starkaste modellen, medel nivå – Snabbare start och fler modeller
+- **A** – starkaste modellen, hög nivå – Bort med hacket
+  - B-069 – Jämnt flyt i mobilen: inga stopp vid grafikbyte och skymning, billigare glöd och skuggor.
+- **B** – starkaste modellen, hög nivå – Kameran och de mörka lådorna – väntar på svar
+  - D-070 – Tre provlänkar med olika kameravinkel och olika sätt att visa bortklippta hus.
+- **C** – starkaste modellen, hög nivå – Förberäknat ljus – bygger på A och B
+  - F-071 – Djup och riktigt lampljus i hela staden, till lägre kostnad.
+- **D** – starkaste modellen, medel nivå – Mark och föremål i ny klass – bygger på C
+  - F-072 – Levande mark. D-064 – resten av bilarna. D-073 – lyktor, bänkar, cyklar, portar och fönster.
+- **E** – starkaste modellen, medel nivå – Snabbare start och fler modeller
   - F-051 – Starten under 6 s på långsamt mobilnät (i dag cirka 9 s med centrum).
   - D-052 – Fler bilar och buskar från CC0-paketen.
-- **C** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
+- **F** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
   - F-014 – Trafik i filer och trafikljus.
   - F-017 – Uppdragsgenerator med 1–4 steg och twist, med riktiga platser.
-- **D** – starkaste modellen, hög nivå – Två spelare
+- **G** – starkaste modellen, hög nivå – Två spelare
   - F-006, F-026, F-027, F-035 – co-op via network-kit, gemensam uppdragsstart, återanslutning, integritetstext.
 
 ## Klart
