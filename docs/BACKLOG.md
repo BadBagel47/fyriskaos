@@ -8,6 +8,7 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
+| D-063 | Medel | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Prov: bygg en vanlig personbil i Claude 3D Builds (beta), egen design utan bilmärke, gör om den till spelets format och jämför utseende och prestanda med dagens bil i stiltestet. Blir den bättre: resten av bilarna och specialfordonen (F-020) på samma sätt. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
