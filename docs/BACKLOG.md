@@ -8,6 +8,8 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
+| F-066 | Hög | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Playtest från network-kit i spelet: en ruta som bara syns med testarlänk, en testlista för det som är nytt, och spelets läge (uppdrag, plats, fordon, grafik) med i varje rapport. |
+| F-067 | Hög | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Webbgrunder enligt WEB.md (punkt 1.1): fokusram bara för tangentbord, tryckytor på minst 44 px, siffror som inte hoppar, minskad rörelse, zoom tillåten på sidan. |
 | D-064 | Medel | Väntar på svar | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Fråga: ska den nya bilen ersätta dagens? Rekommendation: ja. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
