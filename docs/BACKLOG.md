@@ -45,13 +45,16 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 Ögonblicksbild; varje agent bygger sitt eget förslag från backloggen.
 
 - Prioriterat för: ägarens önskemål först, sedan designdokumentets plan.
-- **A** – starkaste modellen, medel nivå – Snabbare start och fler modeller
+- **A** – starkaste modellen, medel nivå – Alla bilar från 3D Builds – väntar på svar
+  - D-064 – Den nya personbilen som standard, sedan polisbil, kombi, småbil och sportbil.
+  - Fråga: Ska den nya bilen ersätta dagens? Rekommendation: ja.
+- **B** – starkaste modellen, medel nivå – Snabbare start och fler modeller
   - F-051 – Starten under 6 s på långsamt mobilnät (i dag cirka 9 s med centrum).
   - D-052 – Fler bilar och buskar från CC0-paketen.
-- **B** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
+- **C** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
   - F-014 – Trafik i filer och trafikljus.
   - F-017 – Uppdragsgenerator med 1–4 steg och twist, med riktiga platser.
-- **C** – starkaste modellen, hög nivå – Två spelare
+- **D** – starkaste modellen, hög nivå – Två spelare
   - F-006, F-026, F-027, F-035 – co-op via network-kit, gemensam uppdragsstart, återanslutning, integritetstext.
 
 ## Klart
