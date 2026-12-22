@@ -2,8 +2,9 @@
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#3a3b3d" />
+    <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Fyriskaos – prototyp</title>
@@ -17,13 +18,13 @@
       <div id="fps" hidden></div>
       <div id="status"><span id="money"></span><span id="stars"></span><span id="health"><i></i></span></div>
       <div id="mission" hidden><b id="mission-title"></b><span id="mission-info"></span></div>
-      <div id="phone" hidden><b id="phone-from"></b><span id="phone-text"></span></div>
+      <div id="phone" role="status" hidden><b id="phone-from"></b><span id="phone-text"></span></div>
       <div id="ticket" hidden><b>KÖLAPP</b><span>Nummer 42</span><span>Beräknad väntetid: 4 sek</span></div>
       <button id="btn-settings" class="btn small-btn" aria-label="Inställningar">Inställningar</button>
       <div id="settings" hidden>
         <button id="set-quality" class="btn"></button>
         <button id="set-fps" class="btn"></button>
-        <button id="set-steer" class="btn"></button>
+        <button id="set-steer" class="btn wide"></button>
         <button id="set-credits" class="btn">Credits</button>
         <button id="set-close" class="btn">Stäng</button>
         <p class="credit">Kartdata: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Modeller: Quaternius (CC0).</p>
@@ -32,7 +33,7 @@
       <div id="joy" hidden><div id="joy-knob"></div></div>
       <button id="btn-action" class="btn" hidden></button>
       <button id="btn-brake" class="btn" hidden>Broms</button>
-      <div id="toast" hidden></div>
+      <div id="toast" role="status" hidden></div>
     </div>
 
     <div id="start" class="overlay">

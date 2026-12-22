@@ -8,8 +8,6 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| F-066 | Hög | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Playtest från network-kit i spelet: en ruta som bara syns med testarlänk, en testlista för det som är nytt, och spelets läge (uppdrag, plats, fordon, grafik) med i varje rapport. |
-| F-067 | Hög | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Webbgrunder enligt WEB.md (punkt 1.1): fokusram bara för tangentbord, tryckytor på minst 44 px, siffror som inte hoppar, minskad rörelse, zoom tillåten på sidan. |
 | D-064 | Medel | Väntar på svar | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Fråga: ska den nya bilen ersätta dagens? Rekommendation: ja. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
@@ -63,6 +61,9 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| B-068 | 2026-12-22 | Inställningarna gick inte att öppna: på touch stoppade spelet alla tryck på sidan och på dator tog styrspaken musklicket. Grafiknivån gick därför inte att ändra i mobilen. |
+| F-067 | 2026-12-22 | Webbgrunder (punkt 1.1): fokusram bara för tangentbord, tryckytor på minst 44 px, inställningarna i två spalter så att de får plats, siffror som inte hoppar, tal och enhet på samma rad, zoom tillåten på startkortet, ingen kameraskakning med minskad rörelse. |
+| F-066 | 2026-12-22 | Playtest från network-kit 0.22.0: rutan syns med testarlänk efter Starta, fyra tester i listan (`src/playtest.js`), rapporten får med plats, fordon, uppdrag, grafik med mera. Utan länk laddas bara det lätta startläget. |
 | B-065 | 2026-12-22 | Publiceringen föll ibland trots godkända tester: steget letade efter paketet innan GitHub hunnit registrera det. Packning och publicering är nu två jobb. |
 | D-063 | 2026-12-22 | Prov med Claude 3D Builds (beta): en egen personbil utan bilmärke, omgjord till spelets format (`tools/convert_cad.mjs`). Mycket mer lik en riktig bil, ingen mätbar skillnad i prestanda. Provas med `?nybil` i adressen; det vanliga spelet är oförändrat. Se `docs/screenshots/bil/README.md`. |
 | F-059 | 2026-11-20 | Glöd (bloom) ovanpå bilden (v0.7.0): bara starka ljuskällor glöder: lyktor (med en gloria vid lykthuvudet som syns ovanifrån), billyktor och bakljus på spelarens bil och polisen, tända fönster på kvällen och blåljus. Låg: ingen glöd; Medel: halv upplösning; Hög: full upplösning. |

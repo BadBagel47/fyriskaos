@@ -8,12 +8,23 @@ import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { CYCLE } from './daylight.js';
 import { createRenderer3d, QUALITY } from './game3d/view.js';
+import { initPlaytest } from './playtest.js';
 import { GL_NONE, showGlMessage, watchContext, webglAvailable } from './glcheck.js';
 
 const $ = (id) => document.getElementById(id);
 // Start-up times for the performance test (ms since the page began).
 const mark = (n) => (globalThis.__marks ||= []).push([n, Math.round(performance.now())]);
 mark('module');
+
+// The page may be zoomed (F-067), but the game itself takes all touches, so a
+// zoom made on the start card is undone when the game begins.
+function resetZoom() {
+  if (!(window.visualViewport?.scale > 1.01)) return;
+  const meta = document.querySelector('meta[name="viewport"]');
+  const before = meta.content;
+  meta.content = `${before}, maximum-scale=1`;
+  setTimeout(() => (meta.content = before), 400);
+}
 
 async function start() {
   const els = {
@@ -97,15 +108,15 @@ async function start() {
     let info = '';
     if (m && m.step === 'pickup') {
       title = 'Nattmackorna';
-      info = `Hämta mackorna på Mackbaren · ${d} m`;
+      info = `Hämta mackorna på Mackbaren · ${d}\u00A0m`;
     } else if (m && m.step === 'deliver') {
-      title = `Nattmackorna · ${Math.max(0, Math.ceil(m.time))} s`;
-      info = `${m.sandwiches} mackor till ${m.label} · ${d} m`;
+      title = `Nattmackorna · ${Math.max(0, Math.ceil(m.time))}\u00A0s`;
+      info = `${m.sandwiches} mackor till ${m.label} · ${d}\u00A0m`;
     }
     const key = [st.money, st.stars, Math.round(st.health / 5), title, info, st.phone && st.phone.text, st.ticket > 0].join('|');
     if (key === hudKey) return;
     hudKey = key;
-    $('money').textContent = `${st.money} kr`;
+    $('money').textContent = `${st.money}\u00A0kr`;
     $('stars').textContent = st.stars ? '★'.repeat(st.stars) + '☆'.repeat(3 - st.stars) : '';
     $('health').firstChild.style.width = `${Math.max(0, st.health)}%`;
     $('mission').hidden = !title;
@@ -199,8 +210,11 @@ async function start() {
   });
 
   $('btn-start').addEventListener('click', () => {
+    resetZoom();
     $('start').hidden = true;
     input.enabled = true;
+    // After the start card, so the panel never covers its button (F-066).
+    initPlaytest({ game, play, renderer, settings }).catch((err) => console.warn('Playtest:', err));
     const root = document.documentElement;
     if (matchMedia('(pointer: coarse)').matches && root.requestFullscreen) {
       root

@@ -1,11 +1,11 @@
 {
   "name": "fyriskaos",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Satirical top-down action game in a generated Uppsala, for 1–2 players on mobile.",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node tests/driving.mjs && node tests/smoke.cjs && node tests/facing.cjs",
+    "test": "node tests/driving.mjs && node tests/smoke.cjs && node tests/facing.cjs && node tests/web.cjs",
     "build:stiltest": "esbuild src/stiltest/main.js --bundle --minify --format=esm --target=es2020 --outfile=stiltest/app.js",
     "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=app/game.js"
   },

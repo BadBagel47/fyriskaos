@@ -94,14 +94,14 @@ export function createPlay(game) {
     state.health = 100;
     clearWanted();
     state.ticket = 4;
-    say(`Vårdcentralen tog ${CARE_COST} kr.`);
+    say(`Vårdcentralen tog ${CARE_COST}\u00A0kr.`);
     if (state.mission && state.mission.step === 'deliver') failMission('Mackorna blev kvar på olycksplatsen.');
   }
   function arrest() {
     placePlayer(P.polis);
     state.money = Math.max(0, state.money - FINE);
     clearWanted();
-    say(`Gripen! Böter: ${FINE} kr.`);
+    say(`Gripen! Böter: ${FINE}\u00A0kr.`);
     if (state.mission && state.mission.step === 'deliver') failMission('Polisen beslagtog nattmackorna.');
   }
   function wanted(n, why) {
@@ -114,7 +114,7 @@ export function createPlay(game) {
   // ---------- the first mission: night sandwiches (from the design) ----------
   function offerMission() {
     state.mission = { step: 'pickup', sandwiches: 0, time: 0 };
-    state.phone = { from: 'Punschbergs nation', text: 'Sittningen har slut på nattmackor! Hämta 12 mackor på Mackbaren och kör hit innan sittningen slutar. Swosh: 300 kr.', until: game.time + 9 };
+    state.phone = { from: 'Punschbergs nation', text: 'Sittningen har slut på nattmackor! Hämta 12 mackor på Mackbaren och kör hit innan sittningen slutar. Swosh: 300\u00A0kr.', until: game.time + 9 };
   }
   function failMission(why) {
     say(`Uppdraget misslyckades. ${why}`);
@@ -160,7 +160,7 @@ export function createPlay(game) {
         }
         const pay = 300 + (m.sandwiches - 6) * 20;
         state.money += pay;
-        say(`Levererat! ${m.sandwiches} mackor. Swosh: +${pay} kr.`);
+        say(`Levererat! ${m.sandwiches} mackor. Swosh: +${pay}\u00A0kr.`);
         state.mission = { step: 'done' };
         state.target = null;
       }

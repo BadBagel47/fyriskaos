@@ -223,6 +223,8 @@ export async function createRenderer3d(container, game) {
   const UP = new THREE.Vector3(0, 1, 0);
   let lastNight = -1;
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'); // no camera shake then (F-067)
+
   function frame(dt) {
     const p = game.player;
     const focus = p.vehicle || p;
@@ -250,7 +252,7 @@ export async function createRenderer3d(container, game) {
     cam.metres += (targetMetres() - cam.metres) * (1 - Math.exp(-2 * dt));
     let sx = 0;
     let sz = 0;
-    if (game.shake > 0) {
+    if (game.shake > 0 && !calm.matches) {
       sx = (Math.random() - 0.5) * game.shake * 0.6;
       sz = (Math.random() - 0.5) * game.shake * 0.6;
     }
