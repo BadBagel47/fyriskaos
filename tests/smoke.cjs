@@ -318,8 +318,10 @@ function fail(msg) {
       const done = await st();
       if (done.step !== 'done' || !(done.money > m0)) fail(`mission not paid (${JSON.stringify(done)})`);
       await page.evaluate(() => (window.__fyriskaos.play.state.stars = 1));
-      await gameWait(1);
-      if (!((await st()).police >= 1)) fail('no police car after being wanted');
+      // Watch every frame: on a loaded machine a player who stands still may
+      // already be arrested (and the car gone) by a single later look.
+      const came = await page.waitForFunction(() => window.__fyriskaos.play.state.police.some((v) => v.ai), null, { timeout: 60000 }).then(() => true).catch(() => false);
+      if (!came) fail('no police car after being wanted');
       await page.evaluate(() => (window.__fyriskaos.play.state.health = -1));
       await gameWait(0.3);
       const dead = await st();

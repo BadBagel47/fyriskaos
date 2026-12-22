@@ -1,0 +1,11 @@
+partdown 2
+part "Rear bumper" {
+  material "ABS"
+  color "#5a5c60"
+  made by injection_mold
+  shape = import("core.part")
+  sketch bumper_plan on yz(-1980) { outline = polygon([[-760, 200], [760, 200], [700, 420], [-700, 420]], corner: 30) }
+  back = cut(above: yz(-2090))
+  lamp = cut(bumper_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

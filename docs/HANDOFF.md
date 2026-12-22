@@ -4,9 +4,10 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 ## Agentregler och inventering
 
-- **Agentregler:** v1.14 (2026-11-18), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Repot har följt reglerna sedan 2026-11-17 (v1.11). v1.13–v1.14: oavslutad kod går till en arbetsgren, aldrig main; trasig sajt återställs med en revert-commit; webbprojekt läser också WEB.md (webbgrunder, kräver ägarens klartecken); gamla helt sammanslagna arbetsgrenar tas bort vid sessionsstart; installation och anpassning flyttade till SETUP.md.
+- **Agentregler:** v1.18 (2026-12-16; anpassat 2026-12-22), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Repot har följt reglerna sedan 2026-11-17 (v1.11). v1.13–v1.14: oavslutad kod går till en arbetsgren, aldrig main; trasig sajt återställs med en revert-commit; webbprojekt läser också WEB.md (webbgrunder, kräver ägarens klartecken); gamla helt sammanslagna arbetsgrenar tas bort vid sessionsstart; installation och anpassning flyttade till SETUP.md.
 - **Väntande anpassning (Pending adaptation):**
-  - Punkt 1.1 – Webbgrunder enligt WEB.md: ingen blå markering vid tryck på mobilen, fokusram bara för tangentbord, egen tryckt-stil på knappar (spelet har inga rullgardinsmenyer). Rekommendation: ja. Väntar på ägarens svar.
+  - Punkt 1.1 – Webbgrunder enligt WEB.md: ingen blå markering vid tryck på mobilen, fokusram bara för tangentbord, egen tryckt-stil på knappar (spelet har inga rullgardinsmenyer). WEB.md har sedan v1.15 fått fler punkter (symboler och text i rätt höjd, ingen inzoomning när man trycker i textfält, tryckytor på cirka 44 px, minskad rörelse, val mellan gemensam grunddesign och egen design); de ingår i samma fråga. Rekommendation: ja, med spelets egen design. Väntar på ägarens svar.
+  - Säkerhetsinställningar (kollade 2026-12-22): Dependabot (inga larm), hemlighetsskanning och pushskydd är på. CodeQL (kodskanning) är inte påslaget; ägaren behöver slå på det.
 - Inventory: 2026-11-17
   - Repot innehöll bara designdokumentet (`docs/design.md`, D-001) på `main`. Inga andra grenar, pull requests, issues eller äldre dokumentation.
   - Repot är publikt.
@@ -48,6 +49,7 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 Bara de senaste posterna; äldre finns i git-historiken.
 
+- **D-063, prov med Claude 3D Builds (2026-12-22):** en personbil ritad i CAD-språket Partdown. Källan ligger i `assets/cad/personbil/` (designens textfiler och en STL per del). `tools/convert_cad.mjs` svetsar och förenklar varje del (meshoptimizer), tar bort trianglar som aldrig syns från sidan eller ovanifrån, gör normaler och skriver `models/cad.bin` med delarna lack, glas och detaljer; lyktorna känns igen på färgen som i dagens bilar. Med `?nybil` byter `newSedans` i `entities.js` geometrin på alla sedaner. Jämförelsen gjordes i spelet i stället för stiltestet, eftersom stiltestets bilar är byggda på ett annat sätt. Begränsningar i molnsessionen: filer kan inte laddas upp till dokumentet på claude.ai (det är tomt), och CAD-verktyget måste hämtas på nytt i varje ny miljö (från artefakttypen 3D Builds). 3D Builds får inte användas till vapen, inte heller som rekvisita.
 - **v0.7.0, ljuseffekter (F-059, F-060, F-061, F-062):** efter en snabb Three.js-demo av en kaj i kvällsljus (inspiration, inte något att bygga om spelet från). Allt ligger i `src/game3d/effects.js` och styrs från `view.js`. Three.js-tilläggen ligger i `vendor/three/addons/`, med importen av three omskriven till den lokala filen.
   - *Glöd:* UnrealBloomPass i en EffectComposer före OutputPass (buffert i HalfFloat med 4× MSAA). Tröskeln är 2,6 i linjärt ljus, inte 1,05, eftersom spelets sol gör solbelysta väggar 1–2. Lampor, fönster, billyktor och blåljus ligger i samma proportion till tröskeln som i demon. Lyktorna har fått en gloria mot kameran (`mats.halo`), eftersom taket döljer glaset ovanifrån.
   - *Lack:* bilarna är MeshPhysicalMaterial med klarlack. Varje hörn vet sin del (`part`: lack, strålkastare, bakljus, detalj, glas), och strålkastare och bakljus lyser på spelarens bil och polisen.

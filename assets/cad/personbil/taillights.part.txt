@@ -1,0 +1,11 @@
+partdown 2
+part "Taillights" {
+  material "ABS"
+  color "#d02a1e"
+  made by injection_mold
+  shape = import("core.part")
+  sketch tail_plan on yz(-1980) { outline = polygon([[430, 740], [960, 740], [960, 872], [400, 850]], corner: 18) + mirror(polygon([[430, 740], [960, 740], [960, 872], [400, 850]], corner: 18), across: y) }
+  back = cut(above: yz(-2050))
+  lamp = cut(tail_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

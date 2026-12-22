@@ -243,8 +243,10 @@ export function createEntities(game, mats) {
       if (carNow) bodyMesh(carNow).material = carMatLit;
       litCar = carNow;
     }
-    lampsOn.head = 16 * night;
-    lampsOn.tail = (game.braking && carNow ? 24 : 12) * night;
+    // The designed cars (D-063) have larger lamps, so each point shines less.
+    const lampArea = carNow && getLoaded('cad') && cadCars.has(carNow) ? 0.35 : 1;
+    lampsOn.head = 16 * night * lampArea;
+    lampsOn.tail = (game.braking && carNow ? 24 : 12) * night * (lampArea < 1 ? 0.05 : 1);
     crowd.update(game.play ? game.play.peds : [], dt);
     skids.update(game.vehicles);
     const showLights = veh && night > 0.05;
@@ -274,6 +276,24 @@ export function createEntities(game, mats) {
   function upgrade() {
     setPoses();
     crowd.load();
+    newSedans();
+  }
+  // Trial (D-063, with ?nybil in the address): ordinary sedans get the body
+  // designed in Claude 3D Builds. The police cars keep the old one for now.
+  const cadCars = new Set();
+  function newSedans() {
+    const cad = getLoaded('cad');
+    if (!cad?.sedan) return;
+    const p = Object.fromEntries(cad.sedan.map((q) => [q.mat, q.geo]));
+    for (const v of views.keys()) {
+      if (v.police || v.spec.class !== 'car') continue;
+      const list = CAR_MODEL[v.type] || CAR_MODEL.car;
+      if (list[Math.abs(hash(v.id)) % list.length] !== 'sedan') continue;
+      cadCars.add(v);
+      const m = bodyMesh(v);
+      m.geometry = cached(`cad:${v.color}`, () => merged([[p.paint, v.color, PART.paint], [p.glass, 0x1d2633, PART.glass], [p.det, null]]));
+      m.scale.set(v.spec.length / 4.56, 1, v.spec.width / 1.82);
+    }
   }
   // For tests (B-058): the player's figures and the crowd's meshes.
   return { group, update, views, upgrade, player, poses: () => poses, crowd };

@@ -1,7 +1,7 @@
 {
   "name": "fyriskaos",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Satirical top-down action game in a generated Uppsala, for 1–2 players on mobile.",
   "scripts": {
     "start": "python3 -m http.server 8080",
@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.12",
+    "meshoptimizer": "^1.3.0",
     "playwright": "1.63.0",
     "three": "^0.187.0"
   },

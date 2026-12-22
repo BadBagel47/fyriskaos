@@ -8,7 +8,7 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-063 | Medel | Pågår 2026-12-22 (session ccr-319e3a0a-gey2ih) | Prov: bygg en vanlig personbil i Claude 3D Builds (beta), egen design utan bilmärke, gör om den till spelets format och jämför utseende och prestanda med dagens bil i stiltestet. Blir den bättre: resten av bilarna och specialfordonen (F-020) på samma sätt. |
+| D-064 | Medel | Väntar på svar | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Fråga: ska den nya bilen ersätta dagens? Rekommendation: ja. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
@@ -58,6 +58,7 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| D-063 | 2026-12-22 | Prov med Claude 3D Builds (beta): en egen personbil utan bilmärke, omgjord till spelets format (`tools/convert_cad.mjs`). Mycket mer lik en riktig bil, ingen mätbar skillnad i prestanda. Provas med `?nybil` i adressen; det vanliga spelet är oförändrat. Se `docs/screenshots/bil/README.md`. |
 | F-059 | 2026-11-20 | Glöd (bloom) ovanpå bilden (v0.7.0): bara starka ljuskällor glöder: lyktor (med en gloria vid lykthuvudet som syns ovanifrån), billyktor och bakljus på spelarens bil och polisen, tända fönster på kvällen och blåljus. Låg: ingen glöd; Medel: halv upplösning; Hög: full upplösning. |
 | F-060 | 2026-11-20 | Blank lack: bilarna har klarlack över metallisk lack, blanka rutor och matta däck; miljökartan är en himmel med solen på rätt plats, så lack, rutor och vatten speglar kvällshimlen. |
 | F-061 | 2026-11-20 | Kvällsljus och dimma: på kvällen sjunker solen till 4,5° och blir orange (från väster, längs gatorna), himmelsljuset blir svagare för mer kontrast, och en exponentiell dimma i varm, dämpad ton tonar bort det som ligger långt bort. |

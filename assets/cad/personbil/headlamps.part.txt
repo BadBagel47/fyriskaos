@@ -1,0 +1,11 @@
+partdown 2
+part "Headlamps" {
+  material "Lamp glass" (density: 0.0012 g/mm3)
+  color "#fff4d0"
+  made by injection_mold
+  shape = import("core.part")
+  sketch head_plan on yz(1700) { outline = polygon([[430, 640], [960, 625], [960, 760], [480, 712]], corner: 18) + mirror(polygon([[430, 640], [960, 625], [960, 760], [480, 712]], corner: 18), across: y) }
+  front = cut(below: yz(1840))
+  lamp = cut(head_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

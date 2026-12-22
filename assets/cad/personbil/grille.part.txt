@@ -1,0 +1,11 @@
+partdown 2
+part "Grille" {
+  material "ABS"
+  color "#5a5c60"
+  made by injection_mold
+  shape = import("core.part")
+  sketch grille_plan on yz(1700) { outline = rect(700, 78, center: [0, 672], corner: 20) + polygon([[-640, 330], [640, 330], [560, 500], [-560, 500]], corner: 40) }
+  front = cut(below: yz(2090))
+  lamp = cut(grille_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
