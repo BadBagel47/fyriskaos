@@ -58,6 +58,7 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| B-065 | 2026-12-22 | Publiceringen föll ibland trots godkända tester: steget letade efter paketet innan GitHub hunnit registrera det. Packning och publicering är nu två jobb. |
 | D-063 | 2026-12-22 | Prov med Claude 3D Builds (beta): en egen personbil utan bilmärke, omgjord till spelets format (`tools/convert_cad.mjs`). Mycket mer lik en riktig bil, ingen mätbar skillnad i prestanda. Provas med `?nybil` i adressen; det vanliga spelet är oförändrat. Se `docs/screenshots/bil/README.md`. |
 | F-059 | 2026-11-20 | Glöd (bloom) ovanpå bilden (v0.7.0): bara starka ljuskällor glöder: lyktor (med en gloria vid lykthuvudet som syns ovanifrån), billyktor och bakljus på spelarens bil och polisen, tända fönster på kvällen och blåljus. Låg: ingen glöd; Medel: halv upplösning; Hög: full upplösning. |
 | F-060 | 2026-11-20 | Blank lack: bilarna har klarlack över metallisk lack, blanka rutor och matta däck; miljökartan är en himmel med solen på rätt plats, så lack, rutor och vatten speglar kvällshimlen. |
