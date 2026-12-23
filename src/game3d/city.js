@@ -3,6 +3,7 @@
 // walls, roofs, trim, windows, props, trees), so the phone only draws the
 // pieces in view. Windows and facade details are instanced unit boxes.
 
+import { matte } from './effects.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { Builder, m4, gableRoof, mansardRoof } from '../stiltest/geo.js';
 import * as P3 from '../stiltest/props3.js';
@@ -725,7 +726,7 @@ export function createCity(map, mats) {
   // The halo faces the camera, which always looks north at the same tilt.
   const haloGeo = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-(Math.PI / 2 - THREE.MathUtils.degToRad(33)));
   const haloAt = new THREE.Matrix4();
-  const signMat = new THREE.MeshStandardMaterial({ map: P3.signAtlas(), roughness: 0.5, side: THREE.DoubleSide });
+  const signMat = matte({ map: P3.signAtlas(), side: THREE.DoubleSide });
   function treesFor(entry) {
     for (const m of entry.trees) group.remove(m);
     entry.trees = [];

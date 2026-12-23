@@ -14,7 +14,7 @@ import { createEntities } from './entities.js';
 import { cut, withCut } from './cut.js';
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
-import { createPost, createSkyEnv, createRiver } from './effects.js';
+import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
 const TILT = THREE.MathUtils.degToRad(33);
 // Average light of the sky map (linear, over all directions) by day and in the evening.
@@ -60,11 +60,12 @@ const sunVector = (elev, az, out) => {
 };
 
 export async function createRenderer3d(container, game) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // frame() says when
   renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
@@ -84,27 +85,42 @@ export async function createRenderer3d(container, game) {
   tq = performance.now();
   // The sky with the low sun as the environment (F-060): paint, glass and
   // water reflect it.
-  const skyEnv = createSkyEnv(renderer);
-  skyEnv.update(SUN.dayElev, SUN.az, 0);
-  scene.environment = skyEnv.texture;
-  scene.environmentIntensity = ENV_DAY / skyEnv.level;
+  const skyEnv = createSkyEnv(renderer, (dusk) => SUN.dayElev + (SUN.eveElev - SUN.dayElev) * dusk, SUN.az);
+  // Only what is glossy mirrors the sky map (paint, glass, water); everything
+  // else takes the sky's light from a small table (matte, B-069).
+  const glossy = [];
+  const mirrorSky = (m) => {
+    glossy.push([m, m.envMapIntensity]);
+    return m;
+  };
+  let skyAmount = 1;
+  const setSky = (night) => {
+    const env = skyEnv.at(night);
+    const amount = ENV_DAY + (ENV_EVE - ENV_DAY) * night;
+    skyAmount = amount / env.level;
+    for (const [m, k] of glossy) {
+      m.envMap = env.texture;
+      m.envMapIntensity = k * skyAmount;
+    }
+    setSkyLight(night, amount * 1.25); // a little more, for the sheen that matt surfaces lost
+  };
   TT('env', tq);
 
   const mats = {
-    asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, roughness: 0.92, vary: 0.7 }),
-    slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, roughness: 0.88, vary: 0.5 }),
-    grass: L.worldMapped(tex.grass, 4, { vertexColors: true, roughness: 1, vary: 0.8 }),
-    wall: withCut(L.worldMapped(tex.plaster, 5, { vertexColors: true, roughness: 0.95, vary: 0.6 })),
-    roof: withCut(L.worldMapped(tex.roof, 0.7, { vertexColors: true, roughness: 0.8, vary: 0.9 })),
-    leaf: withCut(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, roughness: 0.9, triplanar: true, mapNormal: true }), 4.5),
-    hedge: withCut(L.worldMapped(tex.foliage, 2.4, { vertexColors: true, roughness: 0.9, triplanar: true }), 4.5),
-    wood: withCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 4.5),
-    plain: withCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, envMapIntensity: 0.4 })),
-    solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, envMapIntensity: 0.4 }),
-    paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    trimI: withCut(new THREE.MeshStandardMaterial({ roughness: 0.7, envMapIntensity: 0.4 })),
-    darkI: withCut(new THREE.MeshStandardMaterial({ roughness: 0.9, envMapIntensity: 0.3 })),
-    glassI: withCut(litWindows(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.3, envMapIntensity: 0.9 }))),
+    asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, vary: 0.7, make: matte }),
+    slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, vary: 0.5, make: matte }),
+    grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matte }),
+    wall: withCut(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
+    roof: withCut(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
+    leaf: withCut(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
+    hedge: withCut(L.worldMapped(tex.foliage, 2.4, { vertexColors: true, triplanar: true, make: matte }), 4.5),
+    wood: withCut(matte({ vertexColors: true }), 4.5),
+    plain: withCut(matte({ vertexColors: true })),
+    solid: matte({ vertexColors: true }),
+    paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    trimI: withCut(matte({})),
+    darkI: withCut(matte({})),
+    glassI: withCut(litWindows(mirrorSky(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.3, envMapIntensity: 0.9 })))),
     lantern: withCut(new THREE.MeshBasicMaterial({ color: 0xfff0c8 })),
     // Halos at the lanterns, lit in the evening (F-059).
     halo: new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -112,9 +128,9 @@ export async function createRenderer3d(container, game) {
 
   // CC0 trees (D-048): leaf clusters with see-through gaps, bark pictures.
   // Until the models arrive the code-built trees use the plain leaf material.
-  const leafOf = (t) => (t ? withCut(new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, envMapIntensity: 0.5 }), 4.5) : mats.leaf);
-  const barkOf = (t) => (t ? withCut(new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.95 }), 4.5) : mats.wood);
-  Object.assign(mats, { leafV: withCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 4.5), vc: mats.solid });
+  const leafOf = (t) => (t ? withCut(matte({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true }), 4.5) : mats.leaf);
+  const barkOf = (t) => (t ? withCut(matte({ map: t, vertexColors: true }), 4.5) : mats.wood);
+  Object.assign(mats, { leafV: withCut(matte({ vertexColors: true }), 4.5), vc: mats.solid });
 
   const map = game.map;
   const city = createCity(map, mats);
@@ -127,7 +143,7 @@ export async function createRenderer3d(container, game) {
   // Water under the whole map (land covers it except in the river) and
   // flat ground outside the map.
   // Low and Medium: the water reflects the sky map only (F-062).
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(map.width + 40, map.height + 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.6 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(map.width + 40, map.height + 40).rotateX(-Math.PI / 2), mirrorSky(new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.6 })));
   water.position.set(map.width / 2, -0.85, map.height / 2);
   water.receiveShadow = true;
   scene.add(water);
@@ -154,7 +170,7 @@ export async function createRenderer3d(container, game) {
   pools.renderOrder = 2;
   scene.add(pools);
 
-  const ents = createEntities(game, mats);
+  const ents = createEntities(game, mats, mirrorSky);
   scene.add(ents.group);
 
   // Low warm evening sun from the south-west, cool sky, a little fill.
@@ -165,7 +181,7 @@ export async function createRenderer3d(container, game) {
   sun.shadow.radius = 3;
   const sunDir = sunVector(SUN.dayElev, SUN.az, new THREE.Vector3());
   scene.add(sun, sun.target);
-  const river = createRiver(map, water, sunDir, () => skyEnv.texture);
+  const river = createRiver(map, water, sunDir, () => skyEnv.at(Math.max(0, lastNight)).texture, () => skyAmount);
   const hemi = new THREE.HemisphereLight(0xb4b0c0, 0x7a5434, 0.85);
   scene.add(hemi);
   const fill = new THREE.DirectionalLight(0x9aa8d0, 0.3);
@@ -176,31 +192,37 @@ export async function createRenderer3d(container, game) {
   const post = createPost(renderer, scene, camera);
   const cam = { x: game.player.x, z: game.player.y, metres: 0 };
 
-  let quality = 'medium';
-  function setQuality(q) {
-    quality = q;
+  let quality = '';
+  let scale = 1; // finer steps between the levels: the resolution (B-069)
+  let shadowAge = 0;
+  function setQuality(q, s = 1) {
     const Q = QUALITY[q];
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.ratio));
-    sun.castShadow = Q.shadow > 0;
-    post.set(Q.bloom > 0, Q.bloom);
-    if (Q.shadow) {
-      sun.shadow.mapSize.set(Q.shadow, Q.shadow);
-      if (sun.shadow.map) {
-        sun.shadow.map.dispose();
+    scale = s;
+    if (q !== quality) {
+      quality = q;
+      sun.castShadow = Q.shadow > 0;
+      post.set(Q.bloom);
+      if (Q.shadow && sun.shadow.mapSize.x !== Q.shadow) {
+        sun.shadow.mapSize.set(Q.shadow, Q.shadow);
+        sun.shadow.map?.dispose();
         sun.shadow.map = null;
       }
+      shadowAge = 9;
     }
     resize();
   }
   function resize() {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    renderer.setSize(w, h, false);
+    // The canvas has the picture's size; the browser scales it to the screen.
+    const ratio = Math.min(window.devicePixelRatio || 1, QUALITY[quality].ratio) * scale;
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    post.setSize(w, h, renderer.getPixelRatio());
+    post.setSize(Math.round(w * ratio), Math.round(h * ratio));
   }
   window.addEventListener('resize', resize);
   setQuality('medium');
@@ -263,7 +285,7 @@ export async function createRenderer3d(container, game) {
     // Pieces of the city near what is on screen (the view reaches further up the screen).
     const tb = performance.now();
     if (api.debugTop) city.update(api.debugTop.x, api.debugTop.y, 1000);
-    else city.update(cam.x, cam.z - cam.metres * 0.3, Math.min(30, Math.max(2, dt * 250)));
+    else city.update(cam.x, cam.z - cam.metres * 0.3, dt > 0.02 ? 2 : 3.5);
     api.buildMs = performance.now() - tb;
     camera.far = dist * 2.4 + 40;
     camera.updateProjectionMatrix();
@@ -320,10 +342,8 @@ export async function createRenderer3d(container, game) {
       scene.background.copy(day.haze).lerp(eve.haze, night);
       scene.fog.color.copy(scene.background);
       renderer.toneMappingExposure = 1.15 - 0.1 * night;
-      // The sky map in five steps from day to evening.
-      const step = Math.round(night * 4) / 4;
-      if (skyEnv.update(SUN.dayElev + (SUN.eveElev - SUN.dayElev) * step, SUN.az, step)) scene.environment = skyEnv.texture;
-      scene.environmentIntensity = (ENV_DAY + (ENV_EVE - ENV_DAY) * night) / skyEnv.level;
+      // The sky map in five steps from day to evening, made ahead.
+      setSky(night);
       glowMat.opacity = 0.08 + 0.4 * night;
       // Strong lights are above the glow's threshold in the evening (F-059):
       // lit windows about 2×, lamps about 8× the threshold (linear HDR).
@@ -345,29 +365,48 @@ export async function createRenderer3d(container, game) {
       scene.fog.density = 0;
       camera.updateProjectionMatrix();
     }
-    post.render(dt);
+    // The shadow picture is drawn every frame at speed, every other frame when
+    // things move slowly (B-069).
+    shadowAge++;
+    renderer.shadowMap.needsUpdate = shadowAge >= 2 || Math.hypot(focus.vx, focus.vy) > 7;
+    if (renderer.shadowMap.needsUpdate) shadowAge = 0;
+    post.render();
   }
 
   // Prepare the shaders before the first frame (in parallel where the browser
-  // can), the river's mirror and the glow's passes too.
-  // With post-processing everything is drawn into its buffer, which needs
-  // other shader variants than the screen: compile for that buffer.
-  if (post.on) renderer.setRenderTarget(post.composer.renderTarget1);
-  if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
-  renderer.setRenderTarget(null);
-  // The river's mirror is prepared a little after the start, when the game
-  // already shows: its shader and its sky background are set up on first
-  // use, which would otherwise stall the first time the river shows (F-062).
-  setTimeout(() => {
+  // can). Everything is drawn into the scene's buffer, which needs other
+  // variants than the screen: compile for that buffer.
+  const compile = async () => {
+    renderer.setRenderTarget(post.target);
+    const done = renderer.compileAsync ? renderer.compileAsync(scene, camera) : null;
+    renderer.setRenderTarget(null);
+    await done?.catch(() => {});
+  };
+  setSky(eveningLevel(game.time + (game.clockOffset || 0)));
+  await compile();
+  // What would stop the game the first time it is needed is made ahead, a
+  // piece at a time, while the start card shows (B-069): the sky for the whole
+  // day, the shaders of Low (no shadows) and the river's mirror.
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function warmUp() {
+    await pause(300);
+    while (skyEnv.prepare()) await pause(120);
+    const was = sun.castShadow;
+    sun.castShadow = !was;
+    const other = compile(); // the shaders are chosen at once, built in the background
+    sun.castShadow = was;
+    await other;
+    await pause(200);
     const hide = river.prepare();
     if (river.mirror) {
-      renderer.setRenderTarget(post.on ? post.composer.renderTarget1 : null);
+      renderer.setRenderTarget(post.target);
       renderer.compile(river.mirror, camera, scene);
       river.mirror.onBeforeRender(renderer, scene, camera);
       renderer.setRenderTarget(null);
     }
     hide();
-  }, 2500);
+    api.warm = true;
+  }
 
   const api = {
     frame,
@@ -378,6 +417,10 @@ export async function createRenderer3d(container, game) {
     get quality() {
       return quality;
     },
+    get scale() {
+      return scale;
+    },
+    skyEnv,
     city,
     ents,
     post,
@@ -388,6 +431,7 @@ export async function createRenderer3d(container, game) {
       Object.assign(mats, { leafA: leafOf(tt.leafA), leafB: leafOf(tt.leafB), barkA: barkOf(tt.barkA), barkB: barkOf(tt.barkB) });
       city.rebuildTrees();
       ents.upgrade();
+      await warmUp();
     },
     // Swap in the full-size pictures after the first frames.
     async upgradeTextures() {

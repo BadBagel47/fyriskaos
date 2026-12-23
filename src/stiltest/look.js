@@ -22,10 +22,14 @@ export function loadTexture(url) {
 // With triplanar: true the picture is blended from all three directions, so
 // round shapes (tree crowns, hedges) are not smeared; it costs three reads.
 export function worldMapped(map, metresPerTile, opts = {}) {
-  const { triplanar = false, vary = 0, mapNormal = false, ...rest } = opts;
-  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0, ...rest });
+  // make: builds the material (the game uses its cheaper matt one, B-069).
+  const { triplanar = false, vary = 0, mapNormal = false, make = (p) => new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...p }), ...rest } = opts;
+  const m = make({ map, ...rest });
+  const before = m.onBeforeCompile;
+  const beforeKey = m.customProgramCacheKey.bind(m);
   const scale = { value: 1 / metresPerTile };
-  m.onBeforeCompile = (sh) => {
+  m.onBeforeCompile = (sh, r) => {
+    before(sh, r);
     sh.uniforms.uvScale = scale;
     // mapNormal: take the picture's direction from a separate attribute, for
     // meshes whose lighting normals are bent on purpose (tree crowns).
@@ -63,7 +67,7 @@ export function worldMapped(map, metresPerTile, opts = {}) {
       diffuseColor *= sampledDiffuseColor;`,
     );
   };
-  m.customProgramCacheKey = () => `wm${metresPerTile}${triplanar}${vary}${mapNormal}`;
+  m.customProgramCacheKey = () => `wm${metresPerTile}${triplanar}${vary}${mapNormal}${beforeKey()}`;
   return m;
 }
 

@@ -9,6 +9,7 @@ import { createHud } from './hud.js';
 import { CYCLE } from './daylight.js';
 import { createRenderer3d, QUALITY } from './game3d/view.js';
 import { initPlaytest } from './playtest.js';
+import { createAutoQuality } from './autoquality.js';
 import { GL_NONE, showGlMessage, watchContext, webglAvailable } from './glcheck.js';
 
 const $ = (id) => document.getElementById(id);
@@ -91,6 +92,10 @@ async function start() {
     const order = ['auto', 'low', 'medium', 'high'];
     settings.quality = order[(order.indexOf(settings.quality) + 1) % order.length];
     if (settings.quality !== 'auto') renderer.setQuality(settings.quality);
+    else {
+      auto = createAutoQuality();
+      renderer.setQuality(auto.step.level, auto.step.scale);
+    }
     showSettings();
   });
   if (settings.quality !== 'auto' && QUALITY[settings.quality]) renderer.setQuality(settings.quality);
@@ -138,13 +143,11 @@ async function start() {
   let last = performance.now();
   let fpsFrames = 0;
   let fpsTime = 0;
-  let slowFor = 0;
-  let fastFor = 0;
-  let lastDrop = -99;
-  let clock = 0;
+  let auto = createAutoQuality();
   function loop(now) {
     if (glLost) return;
     const dt = Math.min((now - last) / 1000, 0.1);
+    const before = last;
     last = now;
     const t0 = performance.now();
     acc += dt;
@@ -167,9 +170,7 @@ async function start() {
     }
     perf.frames++;
 
-    // Fps meter, and automatic quality: down a step below 50 fps for a
-    // second, up again after 8 s at 59 or more (not within 20 s of a drop).
-    clock += dt;
+    // Fps meter, and the automatic graphics level (B-069).
     fpsFrames++;
     fpsTime += dt;
     if (fpsTime >= 0.5) {
@@ -177,21 +178,12 @@ async function start() {
       fpsFrames = 0;
       fpsTime = 0;
       if (settings.fps) fpsEl.textContent = `${Math.round(fps)} fps · ${QUALITY[renderer.quality].name}`;
-      if (settings.quality === 'auto' && clock > 3) {
-        const order = ['low', 'medium', 'high'];
-        const i = order.indexOf(renderer.quality);
-        slowFor = fps < 50 ? slowFor + 0.5 : 0;
-        fastFor = fps >= 59 ? fastFor + 0.5 : 0;
-        if (slowFor >= 1 && i > 0) {
-          renderer.setQuality(order[i - 1]);
-          slowFor = 0;
-          lastDrop = clock;
-          if (!$('settings').hidden) showSettings();
-        } else if (fastFor >= 8 && i < 2 && clock - lastDrop > 20) {
-          renderer.setQuality(order[i + 1]);
-          fastFor = 0;
-          if (!$('settings').hidden) showSettings();
-        }
+    }
+    if (settings.quality === 'auto') {
+      const step = auto.frame((now - before) / 1000);
+      if (step) {
+        renderer.setQuality(step.level, step.scale);
+        if (!$('settings').hidden) showSettings();
       }
     }
     requestAnimationFrame(loop);

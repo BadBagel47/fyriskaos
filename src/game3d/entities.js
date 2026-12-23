@@ -8,21 +8,22 @@ import * as P3 from '../stiltest/props3.js';
 import { carParts, MODELS } from '../stiltest/rich.js';
 import * as L from '../stiltest/look.js';
 import { people, getLoaded, playerWalk } from './models.js';
+import { matte } from './effects.js';
 import { walkMaterial, walkDepthMaterial, stepRate, stepAmount } from './walk.js';
 
 const CAR_MODEL = { small: ['hatch'], car: ['sedan', 'estate', 'sedan'], sport: ['sport'] };
 
-export function createEntities(game, mats) {
+export function createEntities(game, mats, mirrorSky = (m) => m) {
   const group = new THREE.Group();
   const parts = {};
   // One material for every car; colours are baked into each vehicle's own
   // merged geometry, so a car is one draw call (F-042). The paint has a clear
   // coat that reflects the evening sky (F-060); each vertex knows its part
   // (PART), so glass, tyres and lamps get their own look in the same draw.
-  const carMat = carMaterial({ head: 0, tail: 0 });
+  const carMat = mirrorSky(carMaterial({ head: 0, tail: 0 }));
   // The same with the lamps on: the player's car and the police (F-059).
   const lampsOn = { head: 0, tail: 0 };
-  const carMatLit = carMaterial(lampsOn);
+  const carMatLit = mirrorSky(carMaterial(lampsOn));
   const merged = (list) => {
     const n = list.reduce((s, [g]) => s + (g.index ? g.index.count : g.attributes.position.count), 0);
     const pos = new Float32Array(n * 3);
@@ -393,7 +394,7 @@ function createCrowd(group, game, mats) {
           group.add(im);
           return im;
         };
-        const sh = shirt ? mk(shirt, new THREE.MeshStandardMaterial({ roughness: 0.8 })) : null;
+        const sh = shirt ? mk(shirt, matte()) : null;
         if (sh) sh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3).fill(1), 3);
         return { body: mk(body, mats.solid), shirt: sh, walk };
       });

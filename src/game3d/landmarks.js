@@ -3,6 +3,7 @@
 // Gunillaklockan. Placed and turned after their outlines in the map.
 // Simplified, built from boxes, cylinders and cones like the rest.
 
+import { matte } from './effects.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { Builder, m4, gableRoof } from '../stiltest/geo.js';
 
@@ -195,11 +196,11 @@ export function buildPlaceSigns(map) {
     g.fill();
   };
   const board = (x, z, tex, w = 6) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), matte({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }));
     m.position.set(x, 4.2, z);
     group.add(m);
     for (const s of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), new THREE.MeshStandardMaterial({ color: 0x3a3e44 }));
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), matte({ color: 0x3a3e44 }));
       post.position.set(x + s * (w / 2 - 0.3), 2.1, z - 0.05);
       group.add(post);
     }

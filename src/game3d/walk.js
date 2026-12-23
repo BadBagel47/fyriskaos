@@ -88,12 +88,15 @@ function patch(sh) {
 export function walkMaterial(base, rig, walkUniform) {
   const m = base.clone();
   const uRig = { value: new THREE.Vector4(rig.hip * rig.h, rig.knee * rig.h, rig.shoulder * rig.h, rig.h) };
-  m.onBeforeCompile = (sh) => {
+  const before = base.onBeforeCompile;
+  const beforeKey = base.customProgramCacheKey.bind(base);
+  m.onBeforeCompile = (sh, r) => {
+    before(sh, r);
     sh.uniforms.uRig = uRig;
     sh.uniforms.uWalk = walkUniform || { value: new THREE.Vector2() };
     patch(sh);
   };
-  m.customProgramCacheKey = () => 'walk';
+  m.customProgramCacheKey = () => `walk${beforeKey()}`;
   return m;
 }
 
