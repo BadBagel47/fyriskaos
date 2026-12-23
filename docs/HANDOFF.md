@@ -19,6 +19,7 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 ## Beslut
 
+- **Kamera (2026-12-23, D-070, Q1 rek):** kameran får bli lägre (cirka 45–50° från lodrätt), så att fasaderna syns mer. Dagens kamera är standard tills ägaren har provat; varianterna väljs på bilder.
 - **Webbgrunder och design (2026-12-22, Q3):** webbgrunderna i WEB.md gäller, med spelets egen design (inte den gemensamma grunddesignen).
 - **Playtest (2026-12-22, Q4):** Playtest från network-kit används för ägarens speltester. Playtest Recorder (inspelning) är inte inkopplad.
 - **Nya personbilen (2026-12-22, D-063):** ägaren tycker att bilen från 3D Builds är bättre än dagens.

@@ -8,12 +8,12 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| B-069 | Hög | Öppen | Spelet hackar (ägaren 2026-12-22). Mätt: auto-grafiken pendlar och bygger om grafikprogram, himlens spegling räknas om med stopp i skymningen, dyr buffert för glöd och kantutjämning, skuggor för allt, stadsbygge som tar mer tid när det redan går långsamt. Se `docs/screenshots/lyft/README.md`. |
-| D-070 | Hög | Väntar på svar | Kamera och avklippta hus: lägre kamera (cirka 45–50°) och något bättre än mörka lådor där hus klipps bort. Prova 2–3 varianter bakom länkar. |
+| B-069 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Spelet hackar (ägaren 2026-12-22). Mätt: auto-grafiken pendlar och bygger om grafikprogram, himlens spegling räknas om med stopp i skymningen, dyr buffert för glöd och kantutjämning, skuggor för allt, stadsbygge som tar mer tid när det redan går långsamt. Se `docs/screenshots/lyft/README.md`. |
+| D-070 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Kamera och avklippta hus: lägre kamera (cirka 45–50°) och något bättre än mörka lådor där hus klipps bort. Prova 2–3 varianter bakom länkar. |
 | F-071 | Hög | Öppen | Förberäknat ljus för hela kartan (byggs i förväg): mörkare i hörn och under fasader, lyktornas och fönstrens ljus på mark och väggar. Snyggare och billigare än i dag, eftersom husens skuggor inte behöver räknas varje bild. Bygger på D-070. |
 | F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
-| D-073 | Medel | Öppen | Föremål och hus i samma klass som nya bilen: lyktor, bänkar, cyklar, cykelställ, skyltar, portar, fönster och kiosker i 3D Builds. Bygger på D-064. |
-| D-064 | Medel | Öppen | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Ägaren 2026-12-22: den nya bilen är bättre. |
+| D-073 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Föremål och hus i samma klass som nya bilen: lyktor, bänkar, cyklar, cykelställ, skyltar, portar, fönster och kiosker i 3D Builds. Bygger på D-064. |
+| D-064 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Ägaren 2026-12-22: den nya bilen är bättre. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
