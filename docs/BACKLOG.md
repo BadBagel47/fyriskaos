@@ -8,10 +8,11 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-070 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Kamera och avklippta hus: lägre kamera (cirka 45–50°) och något bättre än mörka lådor där hus klipps bort. Prova 2–3 varianter bakom länkar. |
+| D-070 | Hög | Väntar på ägaren (Q1) | Kamera och avklippta hus: tre varianter finns bakom länkar sedan v0.9.0, se `docs/screenshots/kamera/README.md`. A (45°, husen sjunker ned med taket kvar) rekommenderas. När ägaren har valt blir den standard och resten av provkoden tas bort. |
+| B-074 | Medel | Öppen | Kajernas väggar mot Fyrisån har utdragna ränder i stället för sten. Syns mer med en lägre kamera. |
+| B-075 | Medel | Öppen | Domkyrkan, Slottet och Gunillaklockan klipps fortfarande till öppna lådor när de står framför spelaren. Löses när kameran är vald (D-070). |
 | F-071 | Hög | Öppen | Förberäknat ljus för hela kartan (byggs i förväg): mörkare i hörn och under fasader, lyktornas och fönstrens ljus på mark och väggar. Snyggare och billigare än i dag, eftersom husens skuggor inte behöver räknas varje bild. Bygger på D-070. |
 | F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
-| D-073 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Föremål och hus i samma klass som nya bilen: lyktor, bänkar, cyklar, cykelställ, skyltar, portar, fönster och kiosker i 3D Builds. Bygger på D-064. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
@@ -48,27 +49,28 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 Ögonblicksbild; varje agent bygger sitt eget förslag från backloggen.
 
 - Prioriterat för: ägarens önskemål först, sedan designdokumentets plan.
-- **A** – starkaste modellen, hög nivå – Bort med hacket
-  - B-069 – Jämnt flyt i mobilen: inga stopp vid grafikbyte och skymning, billigare glöd och skuggor.
-- **B** – starkaste modellen, hög nivå – Kameran och de mörka lådorna – väntar på svar
-  - D-070 – Tre provlänkar med olika kameravinkel och olika sätt att visa bortklippta hus.
-- **C** – starkaste modellen, hög nivå – Förberäknat ljus – bygger på A och B
+- **A** – starkaste modellen, medel nivå – Kameran på riktigt – väntar på svar
+  - D-070 – Den valda kameran blir standard och provkoden tas bort.
+  - B-075 – Domkyrkan, Slottet och Gunillaklockan slutar bli öppna lådor.
+  - B-074 – Kajerna får riktig sten.
+- **B** – starkaste modellen, hög nivå – Förberäknat ljus – bygger på A
   - F-071 – Djup och riktigt lampljus i hela staden, till lägre kostnad.
-- **D** – starkaste modellen, medel nivå – Mark och föremål i ny klass – bygger på C
-  - F-072 – Levande mark. D-064 – resten av bilarna. D-073 – lyktor, bänkar, cyklar, portar och fönster.
-- **E** – starkaste modellen, medel nivå – Snabbare start och fler modeller
+- **C** – starkaste modellen, medel nivå – Levande mark – bygger på B
+  - F-072 – Slitage, lagningar, brunnar, löv och blöta fläckar i stället för upprepade plattor.
+- **D** – starkaste modellen, medel nivå – Snabbare start och fler modeller
   - F-051 – Starten under 6 s på långsamt mobilnät (i dag cirka 9 s med centrum).
   - D-052 – Fler bilar och buskar från CC0-paketen.
-- **F** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
+- **E** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
   - F-014 – Trafik i filer och trafikljus.
   - F-017 – Uppdragsgenerator med 1–4 steg och twist, med riktiga platser.
-- **G** – starkaste modellen, hög nivå – Två spelare
+- **F** – starkaste modellen, hög nivå – Två spelare
   - F-006, F-026, F-027, F-035 – co-op via network-kit, gemensam uppdragsstart, återanslutning, integritetstext.
 
 ## Klart
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| D-073 | 2026-12-23 | Gatorna (v0.9.0): fönster med spröjs, gardiner och lampor, skyltfönster med varor, butiksskyltar, portar med speglar, och nya lyktor, bänkar, papperskorgar och cykelställ. Tända fönster och butiker på kvällen. Färre trianglar på husen än förut. Bilder: `docs/screenshots/gator/README.md`. Inte provat på telefon. |
 | D-064 | 2026-12-23 | Alla bilar är nya (v0.8.0): personbil, kombi, småbil, sportbil och polisbil ritade i Claude 3D Builds, utan bilmärke. Polisbilen har eget blått band och POLIS på taket. Solblänk i lacken bländar inte längre på nära håll. Specialfordonen är kvar i F-020. Bilder: `docs/screenshots/bil/README.md`. Inte provat på telefon. |
 | B-069 | 2026-12-23 | Hacket (v0.8.0): inga stopp vid skymning eller när grafiknivån byts, automatiken lugnar ner sig och minns vad som var för tungt, billigare glöd, skuggor och himmelsljus. Mätt i molnet per bild: Medel 492 → 309 ms, Låg 179 → 127, Hög 917 → 642; skymningens stopp 1 465 → 125 ms. Inte provat på telefon. |
 | B-068 | 2026-12-22 | Inställningarna gick inte att öppna: på touch stoppade spelet alla tryck på sidan och på dator tog styrspaken musklicket. Grafiknivån gick därför inte att ändra i mobilen. |

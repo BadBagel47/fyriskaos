@@ -9,6 +9,8 @@ import { Builder, m4, gableRoof, mansardRoof } from '../stiltest/geo.js';
 import * as P3 from '../stiltest/props3.js';
 import { treeKinds } from './trees.js';
 import { VIEW, LEFT, sinks } from './cut.js';
+import { Panes } from './facade.js';
+import * as ST from './street.js';
 
 export const CHUNK = 64;
 const FLOOR = 3.2;
@@ -65,7 +67,7 @@ function newChunk() {
     trimB: new Builder(),
     props: new Builder(),
     trim: new Boxes(),
-    glass: new Boxes(),
+    glass: new Panes(),
     lanterns: [],
     hedge: new Builder(),
     signs: [],
@@ -94,7 +96,6 @@ function faces(cx, cz, W, D) {
 function addHouse(chunk, b, index, env) {
   const R = rng(Math.floor(b.seed * 1e6) + index * 7);
   const ch = chunk;
-  ch.dark = ch.trim;
   const floors = Math.max(1, Math.min(7, Math.round((b.height - 1) / FLOOR)));
   const top = floors * FLOOR + 1.0;
   const W = b.w;
@@ -107,8 +108,10 @@ function addHouse(chunk, b, index, env) {
   const ornate = R() < 0.4;
   const frameC = R() < 0.3 ? 0x5a3a2a : R() < 0.5 ? 0x2f4a3a : 0xf6f2ea;
   const wstyle = Math.floor(R() * 4);
+  const bars = (index * 7 + b.facadeIndex) % 4;
   const lintel = ornate ? (R() < 0.5 ? 'pediment' : 'hood') : ['hood', 'keystone', 'none'][Math.floor(R() * 3)];
   const shop = b.shop ?? R() < 0.3;
+  const goods = (index * 5 + b.facadeIndex) % 6; // what the shop sells: window and sign
   const awnC = [0x2f6a4a, 0x8a2a2a, 0x2a4a7a, 0x6a4a2a][Math.floor(R() * 4)];
 
   // Body, plinth, darker ground floor, white bands and the main cornice.
@@ -142,10 +145,9 @@ function addHouse(chunk, b, index, env) {
     const tz = -Math.sin(rot);
     const p = (du, dy, o) => [f.x + f.tx * u + f.nx * out + tx * du + nx * o, yc + dy, f.z + f.tz * u + f.nz * out + tz * du + nz * o];
     const pane = (du, ww) => {
-      const lit = R() < 0.1;
-      ch.trim.add(...p(du, 0, 0.04), rot, ww + 0.22, gh + 0.24, 0.1, frameC);
-      ch.glass.add(...p(du, 0, 0.05), rot, ww, gh, 0.12, lit ? 0xffc98a : [0x8fa6bf, 0x6f879f, 0xa9bccc, 0x5d7186][Math.floor(R() * 4)]);
-      if (!lit && R() < 0.25) ch.trim.add(...p(du - ww * 0.24, 0.05, 0.065), rot, ww * 0.4, gh * 0.85, 0.13, [0xf3eee0, 0xd9c7a0, 0xc7d4e0][Math.floor(R() * 3)]);
+      // Same bars in the whole house, different rooms behind them (D-073).
+      const lit = R() < 0.28 ? 0.55 + R() * 0.45 : 0;
+      ch.glass.add(...p(du, 0, 0.06), rot, ww + 0.22, gh + 0.24, 'window', bars + 4 * Math.floor(R() * 3), frameC, lit);
     };
     let ww = narrow || 1.05;
     if (wstyle === 1 && f === front && !narrow) {
@@ -208,8 +210,8 @@ function addHouse(chunk, b, index, env) {
       const [x, , z] = at(f, du + s, 0, 0.18);
       ch.trim.add(x, 1.65, z, f.rot, 0.3, 3.3, 0.4, 0xe6dfd2);
     }
-    ch.dark.add(...q(1.3, 0.09), f.rot, 1.4, 2.6, 0.25, door);
-    ch.glass.add(...q(2.85, 0.1), f.rot, 1.3, 0.38, 0.26, 0xffd9a0);
+    ch.glass.add(...q(1.45, 0.12), f.rot, 1.7, 2.6, 'door', b.facadeIndex + index, door, 0.5);
+    ch.glass.add(...q(2.98, 0.12), f.rot, 1.7, 0.42, 'fan', 0, door, 0.7);
     ch.trim.add(...q(0.17, 0.55), f.rot, 2.6, 0.35, 1.1, 0xa29a8e);
     ch.trim.add(...q(0.06, 1.05), f.rot, 2.6, 0.12, 0.6, 0xa29a8e);
     // Shop windows and striped awnings.
@@ -218,7 +220,7 @@ function addHouse(chunk, b, index, env) {
         if (c === doorCol) continue;
         const u = -f.L / 2 + step * (c + 0.5);
         const [x, , z] = at(f, u, 0, 0.05);
-        ch.glass.add(x, 1.55, z, f.rot, step * 0.82, 2.1, 0.16, 0xc8a878);
+        ch.glass.add(x + f.nx * 0.05, 1.6, z + f.nz * 0.05, f.rot, step * 0.86, 2.7, 'shop', goods, frameC, 0.42);
         if (c % 2 === 0) {
           const [px, , pz] = at(f, u, 0, 1.5);
           stamp(ch.props, protoOf('flowers', (B) => P3.addFlowerBox(B, m4(0, 0, 0), 7)), m4(px, 0.12, pz, f.rot, 0.7, 0.8, 0.7));
@@ -226,8 +228,17 @@ function addHouse(chunk, b, index, env) {
         for (let k = 0; k < 6; k++) {
           const [ax, , az] = at(f, u - step * 0.45 + (k + 0.5) * (step * 0.9 / 6), 0, 0.65);
           ch.trim.add(ax, 2.95, az, f.rot, step * 0.15, 0.06, 1.3, k % 2 ? 0xf2ede2 : awnC, new THREE.Matrix4().makeRotationX(0.32));
+          const [vx, , vz] = at(f, u - step * 0.45 + (k + 0.5) * (step * 0.9 / 6), 0, 1.27);
+          ch.trim.add(vx, 2.64, vz, f.rot, step * 0.15, 0.2, 0.03, k % 2 ? 0xe4dfd4 : awnC);
         }
       }
+    // The shop's sign beside the door, over the awnings.
+    if (shop && f.L > 9) {
+      const w = Math.min(3.2, f.L / 2 - 2.2);
+      const [x, , z] = at(f, du + 1.7 + w / 2, 0, 0.1);
+      ch.trim.add(x, 3.72, z, f.rot, w + 0.12, w / 4 + 0.12, 0.12, 0x2c2a28);
+      ch.glass.add(x + f.nx * 0.07, 3.72, z + f.nz * 0.07, f.rot, w, w / 4, 'sign', goods, 0xffffff, 0.3);
+    }
     // Bay windows: three-sided or square, from the first floor to the top.
     for (const bc of bayCols) {
       const u = -f.L / 2 + step * (bc + 0.5);
@@ -269,7 +280,7 @@ function addHouse(chunk, b, index, env) {
       const vx = cx + (R() - 0.5) * (W - 3);
       const vz = cz + (R() - 0.5) * (D - 3);
       if (R() < 0.5) ch.trimB.add(new THREE.BoxGeometry(1.2, 0.7, 1.2), 0x9a958c, m4(vx, top + 0.75, vz));
-      else ch.glass.add(vx, top + 0.5, vz, 0, 1.6, 0.2, 1.1, 0x5d7186);
+      else ch.trim.add(vx, top + 0.5, vz, 0, 1.6, 0.2, 1.1, 0x5d7186);
     }
     ch.wall.add(new THREE.BoxGeometry(0.9, 2.2, 0.9), 0xa85c48, m4(cx + (R() - 0.5) * (W - 2), top + 1.4, cz + (R() - 0.5) * (D - 2)));
     return;
@@ -289,7 +300,7 @@ function addHouse(chunk, b, index, env) {
     ch.roof.add(gableRoof(1.5, 1.4, 0.8, 0.15), roofC, m4(dx, top + 0.45 + 1.9, dz, drot + Math.PI / 2));
     const nx = Math.sin(drot);
     const nz = Math.cos(drot);
-    ch.glass.add(dx + nx * 0.72, top + 0.45 + 1.1, dz + nz * 0.72, drot, 0.9, 0.9, 0.08, 0x6f879f);
+    ch.glass.add(dx + nx * 0.72, top + 0.45 + 1.1, dz + nz * 0.72, drot, 1.0, 1.05, 'window', bars + 4 * (k % 3), frameC, R() < 0.25 ? 0.7 : 0);
   }
   for (const s of [-0.3, 0.28]) {
     const [hx, hz] = along ? [cx + rw * s, cz - 0.6] : [cx - 0.6, cz + rw * s];
@@ -611,17 +622,17 @@ export function createCity(map, mats) {
     for (const l of p.lamps) {
       const rot = Math.atan2(l.ax || 0, l.ay || 1);
       const place = m4(l.x, 0.12, l.y, rot);
-      stamp(ch.props, protoOf('lamp', (B) => P3.addLamp(B, m4(0, 0, 0), 1)), place);
+      stamp(ch.props, protoOf('lamp', ST.lamp), place);
       ch.lanterns.push(place.clone().multiply(m4(0, 4.64, 1.12)));
     }
     for (const q of p.props) {
-      if (q.kind === 'bench') stamp(ch.props, protoOf('bench', (B) => P3.addBench(B, m4(0, 0, 0))), m4(q.x, 0.12, q.y, -(q.rot || 0)));
-      else if (q.kind === 'bin') stamp(ch.props, protoOf('bin', (B) => P3.addBin(B, m4(0, 0, 0))), m4(q.x, 0.12, q.y));
+      if (q.kind === 'bench') stamp(ch.props, protoOf('bench', ST.bench), m4(q.x, 0.12, q.y, -(q.rot || 0)));
+      else if (q.kind === 'bin') stamp(ch.props, protoOf('bin', ST.bin), m4(q.x, 0.12, q.y));
       else if (q.kind === 'rack') {
         // A hoop rack with bikes in most slots (D-057).
         const n = q.n || 4;
-        stamp(ch.props, protoOf(`rack${n}`, (B) => P3.addRack(B, m4(0, 0, 0), n)), m4(q.x - (n * 0.8) / 2, 0.12, q.y));
-        for (let k = 0; k < n; k++) if ((k * 7 + Math.round(q.x)) % 4 !== 0) stamp(ch.props, protoOf(`bike${k % 5}`, (B) => P3.addBike(B, m4(0, 0, 0, Math.PI / 2), BIKE_COLORS[k % 5])), m4(q.x - (n * 0.8) / 2 + k * 0.8, 0.12, q.y));
+        stamp(ch.props, protoOf(`rack${n}`, (B) => ST.rack(B, n)), m4(q.x - (n * 0.8) / 2, 0.12, q.y));
+        for (let k = 0; k < n; k++) if ((k * 7 + Math.round(q.x)) % 4 !== 0) stamp(ch.props, protoOf(`bike${k % 5}`, (B) => ST.bike(B, m4(0, 0, 0, Math.PI / 2), BIKE_COLORS[k % 5])), m4(q.x - (n * 0.8) / 2 + k * 0.8, 0.12, q.y));
       }
     }
     yield;
@@ -696,7 +707,7 @@ export function createCity(map, mats) {
     add(withPlaces(ch, 'roof', built(ch.roof)), mats.roof);
     add(withPlaces(ch, 'trimB', mergeBuilders(ch.trimB, ch.props)), mats.plain, false);
     add(withPlaces(ch, 'trim', ch.trim.mesh(mats.trimI, unit)), null, false);
-    add(withPlaces(ch, 'glass', ch.glass.mesh(mats.glassI, unit)), null, false);
+    add(withPlaces(ch, 'glass', ch.glass.mesh(mats.paneI)), null, false);
     if (ch.signs.length) {
       // Sign faces from the style test's atlas, turned towards the camera.
       const pos = [];

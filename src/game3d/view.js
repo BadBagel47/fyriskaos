@@ -14,6 +14,7 @@ import { createEntities } from './entities.js';
 import { cut, withCut, withHouse, VIEW } from './cut.js';
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
+import { loadFacade, paneMaterial } from './facade.js';
 import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
 const TILT = THREE.MathUtils.degToRad(VIEW.tilt);
@@ -24,23 +25,8 @@ const FOV = 24; // a long lens: less leaning at the screen edges (B-050)
 const TEX = (n) => new URL(`stiltest/tex/${n}.webp`, document.baseURI).href;
 const SMALL = (n) => new URL(`stiltest/tex/small/${n}.webp`, document.baseURI).href;
 
-// Lit windows are glass with a warm colour (red channel full); they glow,
-// more in the evening. One material for all glass saves draw calls.
-const litLevel = { value: 0.25 };
-function litWindows(m) {
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uLit = litLevel;
-    sh.fragmentShader = 'uniform float uLit;\n' + sh.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-      #ifdef USE_INSTANCING_COLOR
-        totalEmissiveRadiance += vColor * step(0.97, vColor.r) * uLit;
-      #endif`,
-    );
-  };
-  m.customProgramCacheKey = () => 'litwin';
-  return m;
-}
+// How strongly the light behind the windows shines, more in the evening.
+const litLevel = { value: 0.1 };
 
 // bloom: the glow's resolution as a part of the screen (0 = no glow, and no
 // post-processing at all); mirror: Fyrisån reflects the city.
@@ -81,6 +67,7 @@ export async function createRenderer3d(container, game) {
   // Exponential fog in a warm, muted tone (F-061); its density follows the
   // camera's distance every frame.
   scene.fog = new THREE.FogExp2(haze, 0.005);
+  loadFacade(L.loadTexture, (n) => new URL(`models/${n}`, document.baseURI).href);
   TT('textures', tq);
   tq = performance.now();
   // The sky with the low sun as the environment (F-060): paint, glass and
@@ -119,8 +106,7 @@ export async function createRenderer3d(container, game) {
     solid: matte({ vertexColors: true }),
     paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     trimI: withHouse(matte({})),
-    darkI: withHouse(matte({})),
-    glassI: withHouse(litWindows(mirrorSky(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.3, envMapIntensity: 0.9 })))),
+    paneI: withHouse(mirrorSky(paneMaterial(litLevel))),
     lantern: withCut(new THREE.MeshBasicMaterial({ color: 0xfff0c8 })),
     // Halos at the lanterns, lit in the evening (F-059).
     halo: new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -351,7 +337,7 @@ export async function createRenderer3d(container, game) {
       glowMat.opacity = 0.08 + 0.4 * night;
       // Strong lights are above the glow's threshold in the evening (F-059):
       // lit windows about 2×, lamps about 8× the threshold (linear HDR).
-      litLevel.value = 0.25 + 5 * night;
+      litLevel.value = 0.1 + 5 * night;
       mats.lantern.color.setRGB(1, 0.94, 0.78).multiplyScalar(0.9 + 20 * night);
       mats.halo.color.setRGB(1, 0.8, 0.52).multiplyScalar(7 * night);
       mats.halo.visible = night > 0.02;

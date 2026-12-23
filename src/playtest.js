@@ -20,6 +20,22 @@ const ITEMS = [
     ask: ['Hackar det fortfarande? När?', 'Är det bättre än förut?'],
   },
   {
+    id: 'D-070',
+    title: 'Välj kamera',
+    where: 'Mobilen, till fots och i bil',
+    steps: ['Öppna A och kör ett par kvarter, både längs och tvärs gatorna.', 'Gör samma sak med B och C.', 'Jämför med dagens kamera.'],
+    links: [['A', at('kamera=a')], ['B', at('kamera=b')], ['C', at('kamera=c')], ['Dagens', at()]],
+    ask: ['Vilken ska bli standard?', 'Var det någon gång svårt att se vart du körde?', 'Stör det att husen sjunker?'],
+  },
+  {
+    id: 'D-073',
+    title: 'Fönster, butiker och portar',
+    where: 'Mobilen, dag och kväll',
+    steps: ['Gå längs en gata med butiker.', 'Öppna länken för kvällen och gör samma sak.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Ser gatorna mer levande ut?', 'Vad ser konstigt ut?'],
+  },
+  {
     id: 'D-064',
     title: 'Nya bilarna',
     where: 'Mobilen, dag och kväll',
