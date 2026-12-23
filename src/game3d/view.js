@@ -11,13 +11,12 @@ import * as L from '../stiltest/look.js';
 import { createCity } from './city.js';
 import { buildLandmarks, buildPlaceSigns } from './landmarks.js';
 import { createEntities } from './entities.js';
-import { cut, withCut, withHouse, VIEW } from './cut.js';
+import { sight, landmarkDown, seeThrough, withHouse, withLandmark, TILT } from './sight.js';
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
 import { loadFacade, paneMaterial } from './facade.js';
 import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
-const TILT = THREE.MathUtils.degToRad(VIEW.tilt);
 // Average light of the sky map (linear, over all directions) by day and in the evening.
 const ENV_DAY = 0.3;
 const ENV_EVE = 0.32; // the low sun's glare is most of the evening sky's average
@@ -99,33 +98,34 @@ export async function createRenderer3d(container, game) {
     grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matte }),
     wall: withHouse(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
     roof: withHouse(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
-    leaf: withCut(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
-    hedge: withCut(L.worldMapped(tex.foliage, 2.4, { vertexColors: true, triplanar: true, make: matte }), 4.5),
-    wood: withCut(matte({ vertexColors: true }), 4.5),
+    leaf: seeThrough(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
+    hedge: seeThrough(L.worldMapped(tex.foliage, 2.4, { vertexColors: true, triplanar: true, make: matte }), 4.5),
+    wood: seeThrough(matte({ vertexColors: true }), 4.5),
     plain: withHouse(matte({ vertexColors: true })),
     solid: matte({ vertexColors: true }),
     paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     trimI: withHouse(matte({})),
     paneI: withHouse(mirrorSky(paneMaterial(litLevel))),
-    lantern: withCut(new THREE.MeshBasicMaterial({ color: 0xfff0c8 })),
+    lantern: new THREE.MeshBasicMaterial({ color: 0xfff0c8 }),
     // Halos at the lanterns, lit in the evening (F-059).
     halo: new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
   };
 
-  // The landmarks are always cut (D-070).
-  mats.wallCut = withCut(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte }));
-  mats.plainCut = withCut(matte({ vertexColors: true }));
+  // The landmarks sink in their own way (B-075).
+  mats.wallMark = withLandmark(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte }));
+  mats.plainMark = withLandmark(matte({ vertexColors: true }));
 
   // CC0 trees (D-048): leaf clusters with see-through gaps, bark pictures.
   // Until the models arrive the code-built trees use the plain leaf material.
-  const leafOf = (t) => (t ? withCut(matte({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true }), 4.5) : mats.leaf);
-  const barkOf = (t) => (t ? withCut(matte({ map: t, vertexColors: true }), 4.5) : mats.wood);
-  Object.assign(mats, { leafV: withCut(matte({ vertexColors: true }), 4.5), vc: mats.solid });
+  const leafOf = (t) => (t ? seeThrough(matte({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true }), 4.5) : mats.leaf);
+  const barkOf = (t) => (t ? seeThrough(matte({ map: t, vertexColors: true }), 4.5) : mats.wood);
+  Object.assign(mats, { leafV: seeThrough(matte({ vertexColors: true }), 4.5), vc: mats.solid });
 
   const map = game.map;
   const city = createCity(map, mats);
   scene.add(city.group);
-  scene.add(buildLandmarks(map, mats));
+  const landmarks = buildLandmarks(map, mats);
+  scene.add(landmarks.group);
   scene.add(buildPlaceSigns(map));
   // Build the pieces around the start at once; the rest follow as you move.
   city.update(game.player.x, game.player.y, Infinity);
@@ -283,8 +283,10 @@ export async function createRenderer3d(container, game) {
     // the top of the screen; thinner by day, so daylight stays clear.
     scene.fog.density = (0.17 + 0.12 * lastNight) / dist;
 
-    // The cut-away plane runs from just above the player towards the camera.
-    cut.value.set(focus.x, focus.y, 1 / Math.tan(TILT), 0.9);
+    // Houses and trees between the camera and the player make way (D-070).
+    sight.value.x = focus.x;
+    sight.value.y = focus.y;
+    landmarks.update(focus.x, focus.y, dt, landmarkDown.value);
 
     // Sun and its shadow box follow the camera. The box is just big enough for
     // what is on screen (about twice as wide as high) and the houses on it; a
@@ -412,6 +414,7 @@ export async function createRenderer3d(container, game) {
     },
     skyEnv,
     city,
+    landmarks,
     ents,
     post,
     river,

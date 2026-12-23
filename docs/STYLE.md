@@ -95,8 +95,8 @@ Begränsad: sex fasadfärger, tre takfärger, fasta färger för mark, metall oc
 
 ## Spelet i 3D (F-042, D-048)
 
-- **Kamera:** samma lutning som stiltestet (33° från lodrätt) men lång brännvidd (24°), så husen lutar lite vid kanterna (B-050). Visar 24 m på höjden till fots, 26 m plus fart på cykel och 28 m plus fart i bil.
-- **Skymning:** allt på kamerasidan om spelaren klipps bort ovanför siktlinjen från spelaren till kameran. Snittet ses rakt från kanten, så husen ser hela ut. Träd och lyktor i vägen blir glest genomskinliga i stället. Skuggorna ritas utan snitt.
+- **Kamera:** 45° från lodrätt (D-070) med lång brännvidd (24°), så husen lutar lite vid kanterna (B-050). Visar 24 m på höjden till fots, 26 m plus fart på cykel och 28 m plus fart i bil.
+- **Skymning:** hus mellan kameran och spelaren sjunker ned i marken tills översta våningen och ett plattare tak är kvar. Landmärken sjunker bara när de skulle skymma spelaren. Träd i vägen blir glest genomskinliga. Skuggorna ritas efter husens riktiga höjd.
 - **Hus:** byggs från kartans tomter. Fasader mot söder, öster och väster får fönster (norrsidan syns aldrig från kameran), utom väggar närmare än 3 m från grannhuset. Fönster och fasaddetaljer är instansade lådor med färg per låda.
 - **Modeller:** träd, cyklar och spelaren är CC0-modeller från Quaternius (se `CREDITS.md`). Lövens färg är något mörkare och grönare än i originalbilderna, så att de inte blir gula i kvällssolen. Spelaren har orange tröja.
 - **Kväll (F-039, F-061):** solen sjunker och blir orange, himmelsljuset blir svagare och blåare, lyktornas sken och de tända fönstren blir starkare och glöder, och spelarens fordon får strålkastare och bakljus.
@@ -104,10 +104,10 @@ Begränsad: sex fasadfärger, tre takfärger, fasta färger för mark, metall oc
 ## Centrum (F-005, D-057)
 
 - **Karta:** OpenStreetMap, förenklad. Gatunätet vrids så att gatorna går rakt i bild; kameran pekar därför inte mot norr. Marken i rutor om 1 m; vägar, trottoarer, cykelbanor och gångar ritas som släta band längs mittlinjerna.
-- **Hus:** hus i en del får sadeltak eller mansardtak; stora delar av sammansatta kvarter får sadeltak, små delar platta tak (mörk papp eller plåt) med ventiler och takfönster. Södra väggen får alltid fönster (den syns när ett hus framför klipps bort). Butiker där kartan har affärer, kaféer eller restauranger: skyltfönster, markiser och blomlådor.
-- **Sikt:** hus på kamerasidan om spelaren klipps ner till bottenvåningen; under husen syns ett mörkt golv.
+- **Hus:** hus i en del får sadeltak eller mansardtak; stora delar av sammansatta kvarter får sadeltak, små delar platta tak (mörk papp eller plåt) med ventiler och takfönster. Södra väggen får alltid fönster. Butiker där kartan har affärer, kaféer eller restauranger: skyltfönster, markiser och blomlådor.
+- **Sikt:** se *Skymning* ovan: inga öppna eller mörka lådor där hus står i vägen.
 - **Gata:** röda cykelbanor vid gatukanten på större gator, kantsten, mittlinjer och övergångsställen vid korsningar, gatuskyltar, P-skyltar vid parkering, häckar och räcken där gräs möter trottoar.
-- **Landmärken:** Domkyrkan i rött tegel med två västtorn och kopparspiror, Slottet i laxrött med runda torn och kupoler på en stenterrass, Gunillaklockan som ett rosa klocktorn med kopparhuv. Egna skyltar: Vårdcentral (vit hjärtsymbol på grönt, inget rött kors), Polis, Mackbaren, Punschbergs nation.
+- **Landmärken:** efter kartans riktiga grundytor. Domkyrkan i rött tegel med högt mittskepp, sidoskepp, korsarmar, kor, två västtorn och kopparspiror, Slottet i laxrött med långlänga, södra länga och tre runda torn med kupoler, Gunillaklockan som ett rosa klocktorn med kopparhuv. Egna skyltar: Vårdcentral (vit hjärtsymbol på grönt, inget rött kors), Polis, Mackbaren, Punschbergs nation.
 - **Folk och markering:** fotgängare är CC0-figurer med olika tröjfärger; spelaren är 25 % större, har en pulserande orange ring och en orange markering över huvudet; pilen mot målet är orange.
 
 ## Ljuseffekter (F-059–F-062)

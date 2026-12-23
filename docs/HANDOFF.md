@@ -4,9 +4,10 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 ## Agentregler och inventering
 
-- **Agentregler:** v1.18 (2026-12-16; anpassat 2026-12-22), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Repot har följt reglerna sedan 2026-11-17 (v1.11). v1.13–v1.14: oavslutad kod går till en arbetsgren, aldrig main; trasig sajt återställs med en revert-commit; webbprojekt läser också WEB.md (webbgrunder, kräver ägarens klartecken); gamla helt sammanslagna arbetsgrenar tas bort vid sessionsstart; installation och anpassning flyttade till SETUP.md.
+- **Agentregler:** v1.19 (2026-12-23; anpassat 2026-12-23), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Repot har följt reglerna sedan 2026-11-17 (v1.11). v1.13–v1.14: oavslutad kod går till en arbetsgren, aldrig main; trasig sajt återställs med en revert-commit; webbprojekt läser också WEB.md (webbgrunder, kräver ägarens klartecken); gamla helt sammanslagna arbetsgrenar tas bort vid sessionsstart; installation och anpassning flyttade till SETUP.md. v1.19: inget ändras utan "Kör" eller "Direkt".
 - **Väntande anpassning (Pending adaptation):**
-  - Inget väntar. Webbgrunderna (WEB.md, v1.18) är införda 2026-12-22 (F-067).
+  - Påminnelsen om klartecken (v1.19, SETUP.md punkt 2: `.claude/settings.json` från mallen, och `CLAUDE.md` med `@AGENTS.md`) väntar på ägarens godkännande: molnmiljöns säkerhetsspärr stoppade den 2026-12-23.
+  - Webbgrunderna (WEB.md, v1.18) är införda 2026-12-22 (F-067).
   - Säkerhetsinställningar (kollade 2026-12-22): Dependabot (inga larm), hemlighetsskanning och pushskydd är på. CodeQL (kodskanning) är på sedan 2026-12-22 (ägaren).
 - Inventory: 2026-11-17
   - Repot innehöll bara designdokumentet (`docs/design.md`, D-001) på `main`. Inga andra grenar, pull requests, issues eller äldre dokumentation.
@@ -19,7 +20,8 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 ## Beslut
 
-- **Kamera (2026-12-23, D-070, Q1 rek):** kameran får bli lägre (cirka 45–50° från lodrätt), så att fasaderna syns mer. Dagens kamera är standard tills ägaren har provat; varianterna väljs på bilder.
+- **Kamera (2026-12-23, D-070):** ägaren valde variant A: 45° från lodrätt, och hus framför spelaren sjunker ned med taket kvar. Ersätter 33° och bortklippningen (D-045, B-055).
+- **Bilarna (2026-12-23, D-064):** ägaren har godkänt alla fem på bilder.
 - **Webbgrunder och design (2026-12-22, Q3):** webbgrunderna i WEB.md gäller, med spelets egen design (inte den gemensamma grunddesignen).
 - **Playtest (2026-12-22, Q4):** Playtest från network-kit används för ägarens speltester. Playtest Recorder (inspelning) är inte inkopplad.
 - **Nya bilarna (2026-12-22, D-063, D-064):** ägaren tycker att bilen från 3D Builds är bättre, så alla bilar är ritade så och är standard sedan v0.8.0.
@@ -49,13 +51,13 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 - **Publicering och motor (2026-11-17, fråga A1 och A2):** GitHub Pages från `main`; PixiJS utan byggsteg.
 - **Första körningen (2026-11-17):** prototyp 1 (gå, cykla, köra bil i en grå testkarta), plus publicering så att ägaren kan prova på telefonen efter varje körning. Ingen kod förrän ägaren säger kör.
 
-## Nuläge (2026-11-19)
+## Nuläge (2026-12-23)
 
 Bara de senaste posterna; äldre finns i git-historiken.
 
 - **v0.7.2, Playtest och webbgrunder (F-066, F-067, B-068):** `vendor/network-kit/` är en kopia av network-kit 0.22.0 (bara klienten; ändras aldrig här, uppdateras med dess `scripts/vendor.mjs`). `src/playtest.js` har testlistan och spelets läge till rapporterna; ingångsfilen laddas utanför paketet efter Starta. Spelets namn på adminsidan är `fyriskaos`. Rapporterna läses enligt network-kits guide (avsnittet Playtest). `tests/web.cjs` testar tryck, mus, tangentbord och en hel rapport mot en låtsasserver. Att föra vidare till network-kit-agenten: i en låg skärm (390 px) blir raderna i testlistan för låga, så att titeln hamnar på kanten.
 - **v0.9.0, gatorna (D-073):** `tools/draw_facade.py` målar en bildkarta med fönster, skyltfönster, portar och skyltar (`models/tex/facade.webp`, mask i `facade-mask.webp`, platserna i `src/game3d/facade-cells.js`). `src/game3d/facade.js` ritar dem som instansade rutor: masken säger vad som är målat trä (tar husets färg), resten är glas som speglar himlen och lyser på kvällen. Gatumöblerna ligger i `src/game3d/street.js`.
-- **v0.9.0, kameraprov (D-070):** `?kamera=a`, `b` eller `c` (`VIEWS` i `src/game3d/cut.js`). Varje husdel har sin plats i attributet `sink`; grafikkortet sänker huset och plattar taket när det står mellan kameran och spelaren. Ljus, skugga och bilder räknas på husets riktiga höjd. Utan adressval är kameran som förut.
+- **v0.10.0, kameran och landmärkena (D-070, B-074, B-075, B-076):** allt som håller spelaren i sikte ligger i `src/game3d/sight.js`. Varje husdel har sin plats i attributet `sink`; grafikkortet sänker huset och plattar taket när det står mellan kameran och spelaren. Ljus, skugga och bilder räknas på husets riktiga höjd. Landmärkena (`landmarks.js`) är ritade i lokala mått efter kartans kontur och sänks som en helhet: `update` avgör om de skymmer spelaren. Kollisionen för dem görs av konturen i `citymap.js` (`outlineBoxes`); `tests/driving.mjs` kontrollerar att ytan är tät. Kajmurarna byggs av `quays` i `city.js`.
 - **v0.8.0, jämnare flyt (B-069):** `src/autoquality.js` väljer grafiksteg (stegen i `LADDER`); ett steg som visat sig för tungt spärras i 5 minuter, sedan 15. `effects.js` ritar scenen en gång till en enda buffert, gör glöden och lägger ihop allt i ett sista steg (`createPost`: `post.render(kamera)`). Himlens spegling räknas ut i förväg för fem ljuslägen (`createSkyEnv`) och används bara av blanka ytor (`mirrorSky`); matta ytor (`matte`) tar himlens ljus ur en tabell. Skuggkartan ritas varannan bild i låg fart. `view.js` värmer upp alla grafikprogram efter att modellerna kommit (`warmUp`). `tests/quality.mjs` spelar tio minuter på påhittade telefoner.
 - **v0.8.0, bilarna från Claude 3D Builds (D-063, D-064):** `tools/cad_cars.py` har alla mått på ett ställe och skriver CAD-ritningarna (språket Partdown) till `assets/cad/<bil>/`; med `--build <CAD-kommandot> <arbetsmapp>` byggs de och varje del sparas som STL. `tools/convert_cad.mjs` svetsar och förenklar (meshoptimizer), tar bort trianglar som aldrig syns, gör normaler och skriver `models/cad.bin` med lack, glas och detaljer; lyktorna känns igen på färgen. `newCars` i `entities.js` byter till dem när filen har laddats; de gamla bilarna ritas bara om filen saknas. Begränsningar i molnsessionen: filer kan inte laddas upp till dokumentet på claude.ai (det är tomt), och CAD-verktyget måste hämtas på nytt i varje ny miljö (från artefakttypen 3D Builds). 3D Builds får inte användas till vapen, inte heller som rekvisita.
 - **v0.7.0, ljuseffekter (F-059, F-060, F-061, F-062):** efter en snabb Three.js-demo av en kaj i kvällsljus (inspiration, inte något att bygga om spelet från). Allt ligger i `src/game3d/effects.js` och styrs från `view.js`. Three.js-tilläggen ligger i `vendor/three/addons/`, med importen av three omskriven till den lokala filen.

@@ -8,7 +8,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { Builder, m4, gableRoof, mansardRoof } from '../stiltest/geo.js';
 import * as P3 from '../stiltest/props3.js';
 import { treeKinds } from './trees.js';
-import { VIEW, LEFT, sinks } from './cut.js';
+import { TILT, LEFT } from './sight.js';
 import { Panes } from './facade.js';
 import * as ST from './street.js';
 
@@ -116,8 +116,7 @@ function addHouse(chunk, b, index, env) {
 
   // Body, plinth, darker ground floor, white bands and the main cornice.
   ch.wall.add(new THREE.BoxGeometry(W, top, D), wallC, m4(cx, top / 2, cz));
-  // Bands go round the walls only (not slabs through the house), so a
-  // cut-away house shows its floor, not white sheets.
+  // Bands go round the walls only, not slabs through the house.
   const band = (B, out, h, y, c) => {
     const t = out + 0.06;
     B.add(new THREE.BoxGeometry(W + out * 2, h, t), c, m4(cx, y, cz + D / 2 + out - t / 2));
@@ -592,9 +591,10 @@ export function createCity(map, mats) {
       for (const r of rects(map, G.slab, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xece6da);
       for (const r of rects(map, G.path, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.11, 0xe8d6b0);
       for (const r of rects(map, G.deck, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xd9d4ca, -0.9);
-      // Under the houses: a dark floor, seen when a house is cut away.
-      for (const r of rects(map, G.building, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.13, 0x6a6258);
+      // Under the houses.
+      for (const r of rects(map, G.building, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xece6da);
       for (const r of rects(map, G.grass, x0, z0, x1, z1)) slabBox(ch.grass, r, 0.1, 0xffffff);
+      quays(ch, x0, z0, x1, z1);
       yield;
       hedges(ch, x0, z0, x1, z1);
       yield;
@@ -612,7 +612,7 @@ export function createCity(map, mats) {
       const one = h.parts === 1;
       addHouse(ch, { x: b.x, y: b.y, w: b.w, h: b.h, height: b.height, roof: one ? h.roof : Math.min(b.w, b.h) >= 9 ? 'gable' : 'flat', facadeIndex: h.facade, roofIndex: h.facade % 3, seed: h.seed + (i % 7) * 0.013, shop: h.shop }, i, env);
       const top = Math.max(1, Math.min(7, Math.round((b.height - 1) / FLOOR))) * FLOOR + 1;
-      if (sinks) ch.sunk.push({ from, to: marks(ch), at: [b.x, b.x + b.w, b.y, Math.max(0, top - LEFT)] });
+      ch.sunk.push({ from, to: marks(ch), at: [b.x, b.x + b.w, b.y, Math.max(0, top - LEFT)] });
       yield;
     }
     for (const [sx, sz, face] of p.signs) {
@@ -637,6 +637,43 @@ export function createCity(map, mats) {
     }
     yield;
     finish(key, ch, p);
+  }
+
+  // Stone walls with a coping along the river (B-074), on the sides the camera
+  // sees: land with water to the south, east or west of it.
+  function quays(ch, x0, z0, x1, z1) {
+    const land = (x, z) => ![undefined, G.water, G.deck].includes(at(x + 0.5, z + 0.5));
+    const wet = (x, z) => at(x + 0.5, z + 0.5) === G.water;
+    const wall = (ax, az, bx, bz, nx, nz) => {
+      const len = Math.hypot(bx - ax, bz - az);
+      const put = (t, h, y, c, more = 0) => ch.slabs.add(new THREE.BoxGeometry(nx ? t : len + more, h, nz ? t : len + more), c, m4((ax + bx) / 2 + nx * (t / 2 - 0.02), y, (az + bz) / 2 + nz * (t / 2 - 0.02)));
+      put(0.12, 1.1, -0.5, 0xb4aca0);
+      put(0.15, 0.22, -0.78, 0x5c5c50); // wet at the waterline
+      put(0.24, 0.2, 0.08, 0xe6e0d4, 0.24);
+    };
+    for (let z = z0; z < z1; z++) {
+      let s = -1;
+      for (let x = x0; x <= x1; x++) {
+        const ok = x < x1 && land(x, z) && wet(x, z + 1);
+        if (ok && s < 0) s = x;
+        if (!ok && s >= 0) {
+          wall(s, z + 1, x, z + 1, 0, 1);
+          s = -1;
+        }
+      }
+    }
+    for (const [d, e] of [[1, 1], [-1, 0]])
+      for (let x = x0; x < x1; x++) {
+        let s = -1;
+        for (let z = z0; z <= z1; z++) {
+          const ok = z < z1 && land(x, z) && wet(x + d, z);
+          if (ok && s < 0) s = z;
+          if (!ok && s >= 0) {
+            wall(x + e, s, x + e, z, d, 0);
+            s = -1;
+          }
+        }
+      }
   }
 
   // Hedges (and some railings) where grass meets the sidewalk (D-057).
@@ -678,7 +715,7 @@ export function createCity(map, mats) {
   // How much of the piece is built so far, and the houses' own places (D-070).
   const marks = (ch) => ({ wall: ch.wall.pos.length / 3, roof: ch.roof.pos.length / 3, trimB: ch.trimB.pos.length / 3, trim: ch.trim.m.length, glass: ch.glass.m.length });
   const withPlaces = (ch, kind, o) => {
-    if (!o || !sinks) return o;
+    if (!o) return o;
     const geo = o.isInstancedMesh ? (o.geometry = o.geometry.clone()) : o;
     const n = o.isInstancedMesh ? o.count : geo.attributes.position.count;
     const a = new Float32Array(n * 4);
@@ -751,7 +788,7 @@ export function createCity(map, mats) {
   }
   const lanternGeo = P3.lanternGlass();
   // The halo faces the camera, which always looks north at the same tilt.
-  const haloGeo = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-(Math.PI / 2 - THREE.MathUtils.degToRad(VIEW.tilt)));
+  const haloGeo = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-(Math.PI / 2 - TILT));
   const haloAt = new THREE.Matrix4();
   const signMat = matte({ map: P3.signAtlas(), side: THREE.DoubleSide });
   function treesFor(entry) {

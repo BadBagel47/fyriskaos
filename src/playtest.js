@@ -21,11 +21,11 @@ const ITEMS = [
   },
   {
     id: 'D-070',
-    title: 'Välj kamera',
+    title: 'Nya kameran',
     where: 'Mobilen, till fots och i bil',
-    steps: ['Öppna A och kör ett par kvarter, både längs och tvärs gatorna.', 'Gör samma sak med B och C.', 'Jämför med dagens kamera.'],
-    links: [['A', at('kamera=a')], ['B', at('kamera=b')], ['C', at('kamera=c')], ['Dagens', at()]],
-    ask: ['Vilken ska bli standard?', 'Var det någon gång svårt att se vart du körde?', 'Stör det att husen sjunker?'],
+    steps: ['Kör ett par kvarter, både längs och tvärs gatorna.', 'Kör runt Domkyrkan.', 'Kör upp till Slottet och runt det.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Var det någon gång svårt att se vart du körde?', 'Stör det att husen sjunker?', 'Känner du igen Domkyrkan och Slottet?'],
   },
   {
     id: 'D-073',
@@ -34,14 +34,6 @@ const ITEMS = [
     steps: ['Gå längs en gata med butiker.', 'Öppna länken för kvällen och gör samma sak.'],
     links: [['Dag', at()], ['Kväll', at('kvall')]],
     ask: ['Ser gatorna mer levande ut?', 'Vad ser konstigt ut?'],
-  },
-  {
-    id: 'D-064',
-    title: 'Nya bilarna',
-    where: 'Mobilen, dag och kväll',
-    steps: ['Titta på personbil, kombi, småbil och sportbil längs gatorna.', 'Kör någon av dem.', 'Bli efterlyst och titta på polisbilen.'],
-    links: [['Dag', at()], ['Kväll', at('kvall')]],
-    ask: ['Vilken bil ser bäst ut och vilken sämst?', 'Vad ser konstigt ut?'],
   },
   {
     id: 'F-061',

@@ -1,7 +1,9 @@
 // Driving-model checks without a browser (F-033, F-034).
 // Usage: node tests/driving.mjs
 
+import fs from 'fs';
 import { buildTestMap } from '../src/map.js';
+import { cityMap } from '../src/citymap.js';
 import { createGame, step, wrapAngle } from '../src/sim.js';
 import { STEP } from '../src/config.js';
 
@@ -208,6 +210,31 @@ check(hb.speed > 8, 'handbrake keeps some speed (not a full stop)');
     run(c2, 4, dir(0));
     run(c2, 2, dir(0), true);
     check(speed(c2.car) < 0.5, 'brake button stops the car');
+  }
+}
+
+// The landmarks are solid all over (B-076): nobody walks or drives into them.
+{
+  const city = cityMap(JSON.parse(fs.readFileSync(new URL('../data/map/centrum.json', import.meta.url))));
+  const boxes = city.buildings.filter((b) => b.landmark);
+  const solid = (x, y) => boxes.some((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+  const inside = (pts, x, y) => pts.reduce((on, [ax, ay], i) => {
+    const [bx, by] = pts[(i + 1) % pts.length];
+    return ay <= y !== by <= y && x < ax + ((bx - ax) * (y - ay)) / (by - ay) ? !on : on;
+  }, false);
+  for (const h of city.houses.filter((b) => b.landmark)) {
+    const xs = h.outline.map((p) => p[0]);
+    const ys = h.outline.map((p) => p[1]);
+    let open = 0;
+    let all = 0;
+    for (let y = Math.floor(Math.min(...ys)) + 0.5; y < Math.max(...ys); y++)
+      for (let x = Math.floor(Math.min(...xs)) + 0.5; x < Math.max(...xs); x++)
+        if (inside(h.outline, x, y)) {
+          all++;
+          if (!solid(x, y)) open++;
+        }
+    check(all > 1000 && open === 0, `${h.landmark} is solid (${all} m2, ${open} open)`);
+    check(!city.trees.some((t) => inside(h.outline, t.x, t.y)), `no trees inside ${h.landmark}`);
   }
 }
 

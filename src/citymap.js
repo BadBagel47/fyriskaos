@@ -10,6 +10,35 @@ export async function loadCityMap(url) {
   return cityMap(await res.json());
 }
 
+// An outline as boxes on the 1 m grid: runs per row, merged downwards.
+function outlineBoxes(pts) {
+  const ys = pts.map((p) => p[1]);
+  const out = [];
+  let open = [];
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+    const xs = [];
+    pts.forEach(([ax, ay], i) => {
+      const [bx, by] = pts[(i + 1) % pts.length];
+      const m = y + 0.5;
+      if (ay <= m !== by <= m) xs.push(ax + ((bx - ax) * (m - ay)) / (by - ay));
+    });
+    xs.sort((a, b) => a - b);
+    const next = [];
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      // The squares whose middle is inside.
+      const x = Math.ceil(xs[i] - 0.5);
+      const w = Math.ceil(xs[i + 1] - 0.5) - x;
+      if (w < 1) continue;
+      const same = open.find((r) => r.x === x && r.w === w);
+      if (same) same.h++;
+      else out.push({ x, y, w, h: 1 });
+      next.push(same || out[out.length - 1]);
+    }
+    open = next;
+  }
+  return out;
+}
+
 export function cityMap(d) {
   const { width, height } = d;
   // Ground types per square metre, from run lengths.
@@ -47,10 +76,17 @@ export function cityMap(d) {
   for (const b of houses) b.parts = 0;
   for (const p of d.parts) byId.get(p.b).parts++;
   // Each part is a collision box and a house block.
-  const buildings = d.parts.map((p) => {
+  const buildings = d.parts.filter((p) => !byId.get(p.b).landmark).map((p) => {
     const b = byId.get(p.b);
-    return { x: p.x, y: p.y, w: p.w, h: p.h, house: b, height: b.floors * 3.2 + 1, landmark: b.landmark };
+    return { x: p.x, y: p.y, w: p.w, h: p.h, house: b, height: b.floors * 3.2 + 1 };
   });
+  // Landmarks are solid over their whole real outline (B-076).
+  for (const b of houses)
+    if (b.landmark && b.outline)
+      for (const r of outlineBoxes(b.outline)) {
+        buildings.push({ ...r, house: b, height: b.floors * 3.2 + 1, landmark: b.landmark });
+        for (let y = r.y; y < r.y + r.h; y++) cells.fill(G.building, y * width + r.x, y * width + r.x + r.w);
+      }
   // Gunillaklockan stands on its own (not an OSM building here): a solid box.
   const g = d.places.gunillaklockan;
   if (g) buildings.push({ x: g[0] - 3.2, y: g[1] - 3.2, w: 6.4, h: 6.4, house: null, height: 16, landmark: 'gunillaklockan' });
