@@ -8,9 +8,9 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-070 | Hög | Väntar på ägaren (Q1) | Kamera och avklippta hus: tre varianter finns bakom länkar sedan v0.9.0, se `docs/screenshots/kamera/README.md`. A (45°, husen sjunker ned med taket kvar) rekommenderas. När ägaren har valt blir den standard och resten av provkoden tas bort. |
-| B-074 | Medel | Öppen | Kajernas väggar mot Fyrisån har utdragna ränder i stället för sten. Syns mer med en lägre kamera. |
-| B-075 | Medel | Öppen | Domkyrkan, Slottet och Gunillaklockan klipps fortfarande till öppna lådor när de står framför spelaren. Löses när kameran är vald (D-070). |
+| D-070 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Kamera och avklippta hus: tre varianter finns bakom länkar sedan v0.9.0, se `docs/screenshots/kamera/README.md`. A (45°, husen sjunker ned med taket kvar) rekommenderas. När ägaren har valt blir den standard och resten av provkoden tas bort. |
+| B-074 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Kajernas väggar mot Fyrisån har utdragna ränder i stället för sten. Syns mer med en lägre kamera. |
+| B-075 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Domkyrkan, Slottet och Gunillaklockan klipps fortfarande till öppna lådor när de står framför spelaren. Löses när kameran är vald (D-070). |
 | F-071 | Hög | Öppen | Förberäknat ljus för hela kartan (byggs i förväg): mörkare i hörn och under fasader, lyktornas och fönstrens ljus på mark och väggar. Snyggare och billigare än i dag, eftersom husens skuggor inte behöver räknas varje bild. Bygger på D-070. |
 | F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
