@@ -67,9 +67,9 @@ export function buildLandmarks(map, mats) {
     m.receiveShadow = true;
     group.add(m);
   };
-  add(wall, mats.wall);
-  add(roof, mats.plain);
-  add(trim, mats.plain);
+  add(wall, mats.wallCut);
+  add(roof, mats.plainCut);
+  add(trim, mats.plainCut);
   return group;
 }
 

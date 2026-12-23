@@ -8,6 +8,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { Builder, m4, gableRoof, mansardRoof } from '../stiltest/geo.js';
 import * as P3 from '../stiltest/props3.js';
 import { treeKinds } from './trees.js';
+import { VIEW, LEFT, sinks } from './cut.js';
 
 export const CHUNK = 64;
 const FLOOR = 3.2;
@@ -68,6 +69,7 @@ function newChunk() {
     lanterns: [],
     hedge: new Builder(),
     signs: [],
+    sunk: [], // sinking houses (D-070): which vertices and boxes belong to which house
   };
 }
 
@@ -595,8 +597,11 @@ export function createCity(map, mats) {
     }
     for (const [b, i] of p.parts) {
       const h = b.house;
+      const from = marks(ch);
       const one = h.parts === 1;
       addHouse(ch, { x: b.x, y: b.y, w: b.w, h: b.h, height: b.height, roof: one ? h.roof : Math.min(b.w, b.h) >= 9 ? 'gable' : 'flat', facadeIndex: h.facade, roofIndex: h.facade % 3, seed: h.seed + (i % 7) * 0.013, shop: h.shop }, i, env);
+      const top = Math.max(1, Math.min(7, Math.round((b.height - 1) / FLOOR))) * FLOOR + 1;
+      if (sinks) ch.sunk.push({ from, to: marks(ch), at: [b.x, b.x + b.w, b.y, Math.max(0, top - LEFT)] });
       yield;
     }
     for (const [sx, sz, face] of p.signs) {
@@ -659,6 +664,17 @@ export function createCity(map, mats) {
       }
   }
 
+  // How much of the piece is built so far, and the houses' own places (D-070).
+  const marks = (ch) => ({ wall: ch.wall.pos.length / 3, roof: ch.roof.pos.length / 3, trimB: ch.trimB.pos.length / 3, trim: ch.trim.m.length, glass: ch.glass.m.length });
+  const withPlaces = (ch, kind, o) => {
+    if (!o || !sinks) return o;
+    const geo = o.isInstancedMesh ? (o.geometry = o.geometry.clone()) : o;
+    const n = o.isInstancedMesh ? o.count : geo.attributes.position.count;
+    const a = new Float32Array(n * 4);
+    for (const { from, to, at: place } of ch.sunk) for (let i = from[kind]; i < to[kind]; i++) a.set(place, i * 4);
+    geo.setAttribute('sink', o.isInstancedMesh ? new THREE.InstancedBufferAttribute(a, 4) : new THREE.BufferAttribute(a, 4));
+    return o;
+  };
   const live = new Map(); // key -> { meshes, trees }
   const building = new Map(); // key -> generator
   const built = (B) => (B.pos.length ? B.build({ outline: false }) : null);
@@ -676,11 +692,11 @@ export function createCity(map, mats) {
     add(built(ch.slabs), mats.slabs, false);
     add(built(ch.grass), mats.grass, false);
     add(built(ch.hedge), mats.hedge);
-    add(built(ch.wall), mats.wall);
-    add(built(ch.roof), mats.roof);
-    add(mergeBuilders(ch.trimB, ch.props), mats.plain, false);
-    add(ch.trim.mesh(mats.trimI, unit), null, false);
-    add(ch.glass.mesh(mats.glassI, unit), null, false);
+    add(withPlaces(ch, 'wall', built(ch.wall)), mats.wall);
+    add(withPlaces(ch, 'roof', built(ch.roof)), mats.roof);
+    add(withPlaces(ch, 'trimB', mergeBuilders(ch.trimB, ch.props)), mats.plain, false);
+    add(withPlaces(ch, 'trim', ch.trim.mesh(mats.trimI, unit)), null, false);
+    add(withPlaces(ch, 'glass', ch.glass.mesh(mats.glassI, unit)), null, false);
     if (ch.signs.length) {
       // Sign faces from the style test's atlas, turned towards the camera.
       const pos = [];
@@ -724,7 +740,7 @@ export function createCity(map, mats) {
   }
   const lanternGeo = P3.lanternGlass();
   // The halo faces the camera, which always looks north at the same tilt.
-  const haloGeo = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-(Math.PI / 2 - THREE.MathUtils.degToRad(33)));
+  const haloGeo = new THREE.PlaneGeometry(1.5, 1.5).rotateX(-(Math.PI / 2 - THREE.MathUtils.degToRad(VIEW.tilt)));
   const haloAt = new THREE.Matrix4();
   const signMat = matte({ map: P3.signAtlas(), side: THREE.DoubleSide });
   function treesFor(entry) {

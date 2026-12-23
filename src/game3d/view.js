@@ -11,12 +11,12 @@ import * as L from '../stiltest/look.js';
 import { createCity } from './city.js';
 import { buildLandmarks, buildPlaceSigns } from './landmarks.js';
 import { createEntities } from './entities.js';
-import { cut, withCut } from './cut.js';
+import { cut, withCut, withHouse, VIEW } from './cut.js';
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
 import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
-const TILT = THREE.MathUtils.degToRad(33);
+const TILT = THREE.MathUtils.degToRad(VIEW.tilt);
 // Average light of the sky map (linear, over all directions) by day and in the evening.
 const ENV_DAY = 0.3;
 const ENV_EVE = 0.32; // the low sun's glare is most of the evening sky's average
@@ -110,21 +110,25 @@ export async function createRenderer3d(container, game) {
     asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, vary: 0.7, make: matte }),
     slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, vary: 0.5, make: matte }),
     grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matte }),
-    wall: withCut(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
-    roof: withCut(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
+    wall: withHouse(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
+    roof: withHouse(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
     leaf: withCut(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
     hedge: withCut(L.worldMapped(tex.foliage, 2.4, { vertexColors: true, triplanar: true, make: matte }), 4.5),
     wood: withCut(matte({ vertexColors: true }), 4.5),
-    plain: withCut(matte({ vertexColors: true })),
+    plain: withHouse(matte({ vertexColors: true })),
     solid: matte({ vertexColors: true }),
     paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    trimI: withCut(matte({})),
-    darkI: withCut(matte({})),
-    glassI: withCut(litWindows(mirrorSky(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.3, envMapIntensity: 0.9 })))),
+    trimI: withHouse(matte({})),
+    darkI: withHouse(matte({})),
+    glassI: withHouse(litWindows(mirrorSky(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.3, envMapIntensity: 0.9 })))),
     lantern: withCut(new THREE.MeshBasicMaterial({ color: 0xfff0c8 })),
     // Halos at the lanterns, lit in the evening (F-059).
     halo: new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
   };
+
+  // The landmarks are always cut (D-070).
+  mats.wallCut = withCut(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte }));
+  mats.plainCut = withCut(matte({ vertexColors: true }));
 
   // CC0 trees (D-048): leaf clusters with see-through gaps, bark pictures.
   // Until the models arrive the code-built trees use the plain leaf material.

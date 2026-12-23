@@ -452,7 +452,7 @@ export function crownGeometry(kind, seed) {
     const g = lumpy(r, seed * 7 + i);
     g.scale(1, K.squash, 1);
     g.translate(x, K.top + y * K.squash, z);
-    parts.push(g.toNonIndexed());
+    parts.push(g.index ? g.toNonIndexed() : g);
   });
   const pos = [];
   const nor = [];
@@ -606,7 +606,7 @@ function lumpCluster(r, seed) {
     v.z *= 1.15;
     p.setXYZ(i, v.x, v.y, v.z);
   }
-  const ng = g.toNonIndexed();
+  const ng = g.index ? g.toNonIndexed() : g;
   ng.computeVertexNormals();
   smoothNormals(ng);
   g.dispose();
