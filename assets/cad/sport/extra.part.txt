@@ -1,0 +1,11 @@
+partdown 2
+part "Rear spoiler" {
+  material "ABS"
+  color "#5a5c60"
+  made by mold
+  sketch wing_plan on xz { wing = polygon([[-2190, 985], [-1930, 960], [-1930, 982], [-2190, 1018]], corner: 8) }
+  wing = extrude(wing_plan, 1600, both: true)
+  sketch feet_plan on xy(830) { feet = repeat(rect(120, 26), at: [[-2040, 480], [-2040, -480]]) }
+  feet = extrude(feet_plan, 145)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

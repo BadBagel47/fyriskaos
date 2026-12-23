@@ -7,6 +7,7 @@
 //   3. make normals that are smooth over curves and sharp at edges,
 //   4. sort the parts into paint, glass and details; the details keep the
 //      colours that the game's cars use, so the lamps are recognised.
+// The designs are written by tools/cad_cars.py (D-064).
 // Usage: node tools/convert_cad.mjs   (needs the dev dependencies)
 
 import fs from 'fs';
@@ -19,27 +20,25 @@ await MeshoptSimplifier.ready;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Part file -> kind, colour (sRGB) and how far (mm) the surface may move.
-const HUB = [[1370, -800, 1], [-1330, -800, 1], [1370, 800, -1], [-1330, 800, -1]].map(([x, y, d]) => ({ x, y, z: 326, d }));
-const CARS = {
-  sedan: {
-    dir: 'personbil',
-    parts: {
-      body: { kind: 'paint', color: 0xffffff, err: 5 },
-      mirrors: { kind: 'paint', color: 0xffffff, err: 12 },
-      glass: { kind: 'glass', color: 0xffffff, err: 6 },
-      headlamps: { kind: 'det', color: 0xfff4d0, err: 6 },
-      taillights: { kind: 'det', color: 0xd02a1e, err: 6 },
-      grille: { kind: 'det', color: 0x1b1b1f, err: 8 },
-      bumper: { kind: 'det', color: 0x1f2024, err: 8 },
-      sill: { kind: 'det', color: 0x1f2024, err: 10 },
-      seams: { kind: 'det', color: 0x17171a, err: 5 },
-      small: { kind: 'det', color: 0xe9e8e2, err: 1 },
-      liner: { kind: 'det', color: 0x0e0e10, err: 1 },
-      tyres: { kind: 'det', color: 0x1b1b1f, err: 16, at: HUB },
-      rims: { kind: 'det', color: 0x9a9ea6, err: 11, at: HUB },
-    },
-  },
+const PARTS = {
+  body: { kind: 'paint', color: 0xffffff, err: 5 },
+  mirrors: { kind: 'paint', color: 0xffffff, err: 12 },
+  glass: { kind: 'glass', color: 0xffffff, err: 6 },
+  headlamps: { kind: 'det', color: 0xfff4d0, err: 6 },
+  taillights: { kind: 'det', color: 0xd02a1e, err: 6 },
+  grille: { kind: 'det', color: 0x1b1b1f, err: 8 },
+  bumper: { kind: 'det', color: 0x1f2024, err: 8 },
+  sill: { kind: 'det', color: 0x1f2024, err: 10 },
+  seams: { kind: 'det', color: 0x17171a, err: 5 },
+  small: { kind: 'det', color: 0xe9e8e2, err: 1 },
+  liner: { kind: 'det', color: 0x0e0e10, err: 1 },
+  wheel: { kind: 'det', color: 0x1b1b1f, err: 16, hubs: true },
+  rim: { kind: 'det', color: 0x9a9ea6, err: 11, hubs: true },
+  stripe: { kind: 'det', color: 0x1f4fae, err: 5 },
+  extra: { kind: 'det', color: 0x1f2024, err: 2 },
 };
+const CARS = ['sedan', 'estate', 'hatch', 'sport', 'police'];
+const COLOR = { police: { extra: 0x1f4fae } };
 
 // Binary STL in mm, Z up -> metres, Y up, welded.
 function loadStl(file) {
@@ -178,8 +177,14 @@ function normals(T) {
 const chunks = [];
 const head = { models: {} };
 const report = [];
-for (const [name, car] of Object.entries(CARS)) {
-  const dir = path.join(ROOT, 'assets/cad', car.dir);
+for (const name of CARS) {
+  const dir = path.join(ROOT, 'assets/cad', name);
+  const { length, width, height, hubs } = JSON.parse(fs.readFileSync(path.join(dir, 'car.json')));
+  const parts = {};
+  for (const [file, p] of Object.entries(PARTS))
+    if (fs.existsSync(path.join(dir, `${file}.stl.gz`))) parts[file] = { ...p, color: COLOR[name]?.[file] ?? p.color, at: p.hubs && hubs.map(([x, y, d]) => ({ x, y, z: 326, d })) };
+  const car = { parts };
+  (head.size ||= {})[name] = { L: length / 1000, W: width / 1000, H: height / 1000 };
   let T = [];
   const owner = [];
   let raw = 0;

@@ -8,12 +8,10 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| B-069 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Spelet hackar (ägaren 2026-12-22). Mätt: auto-grafiken pendlar och bygger om grafikprogram, himlens spegling räknas om med stopp i skymningen, dyr buffert för glöd och kantutjämning, skuggor för allt, stadsbygge som tar mer tid när det redan går långsamt. Se `docs/screenshots/lyft/README.md`. |
 | D-070 | Hög | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Kamera och avklippta hus: lägre kamera (cirka 45–50°) och något bättre än mörka lådor där hus klipps bort. Prova 2–3 varianter bakom länkar. |
 | F-071 | Hög | Öppen | Förberäknat ljus för hela kartan (byggs i förväg): mörkare i hörn och under fasader, lyktornas och fönstrens ljus på mark och väggar. Snyggare och billigare än i dag, eftersom husens skuggor inte behöver räknas varje bild. Bygger på D-070. |
 | F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
 | D-073 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Föremål och hus i samma klass som nya bilen: lyktor, bänkar, cyklar, cykelställ, skyltar, portar, fönster och kiosker i 3D Builds. Bygger på D-064. |
-| D-064 | Medel | Pågår 2026-12-23 (session ccr-319e3a0a-gey2ih) | Bygg resten av fordonen i Claude 3D Builds på samma sätt som provet (D-063): sedanen som standard, polisbil, kombi, småbil och sportbil, sedan specialfordonen i F-020. Ägaren 2026-12-22: den nya bilen är bättre. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
@@ -71,6 +69,8 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| D-064 | 2026-12-23 | Alla bilar är nya (v0.8.0): personbil, kombi, småbil, sportbil och polisbil ritade i Claude 3D Builds, utan bilmärke. Polisbilen har eget blått band och POLIS på taket. Solblänk i lacken bländar inte längre på nära håll. Specialfordonen är kvar i F-020. Bilder: `docs/screenshots/bil/README.md`. Inte provat på telefon. |
+| B-069 | 2026-12-23 | Hacket (v0.8.0): inga stopp vid skymning eller när grafiknivån byts, automatiken lugnar ner sig och minns vad som var för tungt, billigare glöd, skuggor och himmelsljus. Mätt i molnet per bild: Medel 492 → 309 ms, Låg 179 → 127, Hög 917 → 642; skymningens stopp 1 465 → 125 ms. Inte provat på telefon. |
 | B-068 | 2026-12-22 | Inställningarna gick inte att öppna: på touch stoppade spelet alla tryck på sidan och på dator tog styrspaken musklicket. Grafiknivån gick därför inte att ändra i mobilen. |
 | F-067 | 2026-12-22 | Webbgrunder (punkt 1.1): fokusram bara för tangentbord, tryckytor på minst 44 px, inställningarna i två spalter så att de får plats, siffror som inte hoppar, tal och enhet på samma rad, zoom tillåten på startkortet, ingen kameraskakning med minskad rörelse. |
 | F-066 | 2026-12-22 | Playtest från network-kit 0.22.0: rutan syns med testarlänk efter Starta, fyra tester i listan (`src/playtest.js`), rapporten får med plats, fordon, uppdrag, grafik med mera. Utan länk laddas bara det lätta startläget. |

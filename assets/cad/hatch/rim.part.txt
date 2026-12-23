@@ -1,0 +1,12 @@
+partdown 2
+part "Rim" {
+  material "6061-T6"
+  color "#c2c6cc"
+  made by cast then machine
+  // The rim's outer side looks along -Y.
+  sketch face on xz(70) { outline = circle(r: 224) - spin(polygon([[80, -34], [188, -74], [188, 74], [80, 34]], corner: 14), count: 5) }
+  disc = extrude(face, 22)
+  sketch dark_plan on xz(30) { back = circle(r: 224) }
+  drum = extrude(dark_plan, 14)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

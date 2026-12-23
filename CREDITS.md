@@ -18,7 +18,7 @@
 | Cyklar: Bicycle och SquareFrameBicycle (*Public Transport*), omgjorda till `models/bikes.bin` men inte använda just nu (spelet använder den egna stadscykeln, B-056) | [Quaternius](https://quaternius.com) | CC0 1.0 |
 | Spelaren och fotgängarna (*Background Posed Humans*: stående och sittande pose och frisyrer) i `models/people.bin`; gången (svängande armar och ben) är egen kod i `src/game3d/walk.js` | [Quaternius](https://quaternius.com) | CC0 1.0 |
 | Hämtade men inte använda än: fler träd, buskar, personer, bilar (Quaternius); *Nature Kit*, *Car Kit*, *Mini Characters*, *City Kit (Suburban)* | [Quaternius](https://quaternius.com), [Kenney](https://kenney.nl), i `assets/cc0/` med paketens licensfiler | CC0 1.0 |
-| Personbilen i provet D-063 (`models/cad.bin`, källa i `assets/cad/personbil/`) | egen design, ritad med Claude 3D Builds | samma som repot |
+| Bilarna (`models/cad.bin`, källa i `tools/cad_cars.py` och `assets/cad/`) | egen design, ritad med Claude 3D Builds | samma som repot |
 | Hus, tak, takkupor, fönster, portar, burspråk, Domkyrkan, Slottet, Gunillaklockan, skyltar, gatlyktor, bänkar, papperskorgar, cykelställ, häckar, bilar, polisbilar, cyklar, gator och trottoarer | egen kod (`src/game3d/`, `src/stiltest/`) | samma som repot |
 | Galleriets testbilder (asfalt, plattor, gräs, tak, träd, bil) | genererade med ElevenLabs bildgenerator, se `docs/legal.md` punkt 11 | enligt ElevenLabs villkor |
 | Texturer för mark, puts, tak och lövverk (`stiltest/tex/`) och målbilderna | genererade med ElevenLabs bildgenerator (Seedream 5.5) 2026-11-18 | enligt ElevenLabs villkor |

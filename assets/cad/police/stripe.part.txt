@@ -1,0 +1,12 @@
+partdown 2
+part "Stripe" {
+  material "Steel sheet" (density: 7.85 g/cm3)
+  color "#1f4fae"
+  made by coat
+  shape = import("core.part")
+  sketch seam_plan on xz { outline = stroke([[560, 240], [560, 950]], width: 13) + stroke([[-290, 240], [-290, 985]], width: 13) + stroke([[-1120, 990], [-1120, 730], [-960, 520], [-930, 240]], width: 13) }
+  sketch stripe_plan on xz { outline = rect(3100, 155, center: [0, 622]) }
+  lamp = cut(stripe_plan, outside: true)
+  gaps = cut(seam_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

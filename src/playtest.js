@@ -12,12 +12,20 @@ const at = (query = '') => new URL(query ? `./?${query}` : './', document.baseUR
 
 const ITEMS = [
   {
-    id: 'D-063',
-    title: 'Nya personbilen',
+    id: 'B-069',
+    title: 'Flyter spelet nu?',
+    where: 'Mobilen, grafik Auto',
+    steps: ['Kör runt i centrum i några minuter med grafiken på Auto.', 'Öppna länken för kvällen och gör samma sak.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Hackar det fortfarande? När?', 'Är det bättre än förut?'],
+  },
+  {
+    id: 'D-064',
+    title: 'Nya bilarna',
     where: 'Mobilen, dag och kväll',
-    steps: ['Starta och titta på bilarna som står parkerade.', 'Kliv in i en vanlig bil och kör en sväng.', 'Öppna länken för kvällen och gör samma sak.'],
-    links: [['Dag med nya bilen', at('nybil')], ['Kväll med nya bilen', at('kvall&nybil')], ['Dagens bil', at()]],
-    ask: ['Ska den nya bilen ersätta dagens?', 'Vad ser konstigt ut?'],
+    steps: ['Titta på personbil, kombi, småbil och sportbil längs gatorna.', 'Kör någon av dem.', 'Bli efterlyst och titta på polisbilen.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Vilken bil ser bäst ut och vilken sämst?', 'Vad ser konstigt ut?'],
   },
   {
     id: 'F-061',

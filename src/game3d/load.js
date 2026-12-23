@@ -16,12 +16,9 @@ export async function loadModels() {
     files = [];
   }
   const get = (f) => (files.includes(f) ? loadModelFile(URL_OF(f)).catch(() => null) : null);
-  const [trees, bikes, people] = await Promise.all([get('trees.bin'), get('bikes.bin'), get('people.bin')]);
-  // Trial (D-063): cars from Claude 3D Builds, only with ?nybil in the address.
-  if (new URLSearchParams(location.search).has('nybil')) {
-    const cad = await loadModelFile(URL_OF('cad.bin')).catch(() => null);
-    if (cad) setLoaded('cad', cad);
-  }
+  // cad.bin: the cars designed in Claude 3D Builds (D-063, D-064).
+  const [trees, bikes, people, cad] = await Promise.all([get('trees.bin'), get('bikes.bin'), get('people.bin'), get('cad.bin')]);
+  if (cad) setLoaded('cad', cad);
   if (trees) setTreeModels(trees);
   if (bikes) setLoaded('bikes', bikes);
   if (people) {

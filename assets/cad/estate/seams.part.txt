@@ -1,0 +1,11 @@
+partdown 2
+part "Door gaps" {
+  material "ABS"
+  color "#5a5c60"
+  made by injection_mold
+  shape = import("core.part")
+  sketch seam_plan on xz { outline = stroke([[560, 240], [560, 950]], width: 13) + stroke([[-290, 240], [-290, 985]], width: 13) + stroke([[-1160, 990], [-1160, 730], [-1000, 520], [-970, 240]], width: 13) }
+  end = cut(below: xy(322))
+  lamp = cut(seam_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

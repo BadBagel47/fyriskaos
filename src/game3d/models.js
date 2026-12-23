@@ -68,6 +68,7 @@ export async function loadModelFile(url) {
       return ph.rig ? { geo: g, mat: ph.mat, rig: ph.rig } : { geo: g, mat: ph.mat };
     });
   }
+  if (head.size) models.size = head.size;
   return models;
 }
 

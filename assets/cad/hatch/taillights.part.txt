@@ -1,0 +1,11 @@
+partdown 2
+part "Taillights" {
+  material "Lamp glass" (density: 1.2 g/cm3)
+  color "#d02a1e"
+  made by injection_mold
+  shape = import("core.part")
+  sketch tail_plan on yz(-1505) { outline = polygon([[430, 745], [900, 745], [900, 877], [400, 855]], corner: 18) + mirror(polygon([[430, 745], [900, 745], [900, 877], [400, 855]], corner: 18), across: y) }
+  end = cut(above: yz(-1575))
+  lamp = cut(tail_plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

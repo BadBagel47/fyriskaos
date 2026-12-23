@@ -1,0 +1,11 @@
+partdown 2
+part "Mirrors" {
+  material "ABS"
+  color "#b5452f"
+  made by injection_mold
+  sketch plan on xy(860) { house = polygon([[280, 790], [410, 790], [415, 1045], [330, 1045]], corner: 22) }
+  right = extrude(plan, 100)
+  soft = fillet(edges(right.end, right.sides), 24)
+  left = mirror(right + soft, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,37 @@
+partdown 2
+part "Core shape" {
+  material "Steel sheet" (density: 7.85 g/cm3)
+  color "#b5452f"
+  made by stamp then weld then coat
+
+  // Side view: a bonnet that rises to the windscreen, and the tail.
+  sketch side_view on xz {
+    outline = path([-1755, 250], line([1828, 250]), line([1878, 420]), line([1880, 625]), arc([1738, 800], radius: 210, way: ccw), arc([800, 955], radius: 3400, way: ccw), line([-1425, 990]), arc([-1740, 885], radius: 420, way: ccw), line([-1800, 500]))
+  }
+  lower = extrude(side_view, 1700, both: true)
+
+  // Seen from above, the nose and tail are bowed and the corners round.
+  sketch plan_view on xy {
+    outline = round(path([-1715, -850], line([1698, -850]), arc([1698, 850], through: [1880, 0]), line([-1715, 850]), arc([-1715, -850], through: [-1800, 0])), 260)
+  }
+  trim_plan = cut(plan_view, outside: true)
+
+  // Seen from the front, the sides are widest at the shoulder and tuck in above and below.
+  sketch front_view on yz {
+    half = path([0, 200], line([750, 200]), arc([848, 660], radius: 1100, way: ccw), arc([740, 1050], radius: 700, way: ccw), line([0, 1050]))
+    outline = half + mirror(half, across: y)
+  }
+  trim_sides = cut(front_view, outside: true)
+  soft_shoulder = fillet(edges(lower.sides, trim_sides.walls, convex), 45)
+
+  // The cabin sits on the body: a wide foot at the belt line, narrow at the roof.
+  sketch belt on xy(870) { outline = path([-1610, -740], line([800, -740]), arc([800, 740], through: [975, 0]), line([-1610, 740]), arc([-1610, -740], through: [-1680, 0])) }
+  sketch eaves on xy(1490) { outline = path([-1300, -530], line([-40, -530]), arc([-40, 530], through: [75, 0]), line([-1300, 530]), arc([-1300, -530], through: [-1370, 0])) }
+  cabin = loft([belt, eaves])
+  soft_roof = fillet(edges(cabin.end, cabin.sides), 60)
+
+  // Wheel arches, right through; a dark liner fills the middle.
+  sketch arches on xz { two = circle(r: 350, center: [1190, 325]) + circle(r: 350, center: [-1130, 325]) }
+  arch_cut = cut(arches)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

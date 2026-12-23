@@ -1,0 +1,11 @@
+partdown 2
+part "Glass" {
+  material "Safety glass" (density: 2.5 g/cm3)
+  color "#66788c"
+  made by form
+  // The cabin again, a little inside the pillars, so the glass sits in the openings.
+  sketch belt on xy(870) { outline = path([-1904, -791], line([849, -791]), arc([849, 791], through: [1058, 0]), line([-1904, 791]), arc([-1904, -791], through: [-1984, 0])) }
+  sketch eaves on xy(1432) { outline = path([-1226, -582], line([-104, -582]), arc([-104, 582], through: [26, 0]), line([-1226, 582]), arc([-1226, -582], through: [-1296, 0])) }
+  cabin = loft([belt, eaves])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

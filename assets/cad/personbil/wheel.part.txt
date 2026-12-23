@@ -1,9 +1,0 @@
-partdown 2
-part "Tyre" {
-  material "Rubber" (density: 0.00115 g/mm3)
-  color "#5a5a5e"
-  bought
-  sketch section on xy { half = polygon([[222, -100], [300, -100], [326, -72], [326, 72], [300, 100], [222, 100]]) }
-  tyre = revolve(section, axis: y)
-  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-}

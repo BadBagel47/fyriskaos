@@ -1,0 +1,9 @@
+partdown 2
+part "Wheel arch liner" {
+  material "ABS"
+  color "#5a5c60"
+  made by thermoform
+  sketch plan on xy(262) { outline = rect(3140, 1120, center: [40, 0]) }
+  tub = extrude(plan, 440)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

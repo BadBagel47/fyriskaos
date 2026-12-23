@@ -1,0 +1,12 @@
+partdown 2
+part "Roof rails" {
+  material "ABS"
+  color "#5a5c60"
+  made by form
+  sketch one on yz(-1770) { bar = rect(34, 40, center: [545, 1510]) }
+  right = extrude(one, 1520)
+  sketch feet_plan on xy(1450) { feet = repeat(rect(90, 34), at: [[-1710, 545], [-1010, 545], [-310, 545]]) }
+  feet = extrude(feet_plan, 50)
+  left = mirror(right + feet, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -277,24 +277,34 @@ export function createEntities(game, mats, mirrorSky = (m) => m) {
   function upgrade() {
     setPoses();
     crowd.load();
-    newSedans();
+    newCars();
   }
-  // Trial (D-063, with ?nybil in the address): ordinary sedans get the body
-  // designed in Claude 3D Builds. The police cars keep the old one for now.
+  // Every car gets the body designed in Claude 3D Builds (D-064).
   const cadCars = new Set();
-  function newSedans() {
+  function newCars() {
     const cad = getLoaded('cad');
-    if (!cad?.sedan) return;
-    const p = Object.fromEntries(cad.sedan.map((q) => [q.mat, q.geo]));
+    if (!cad) return;
     for (const v of views.keys()) {
-      if (v.police || v.spec.class !== 'car') continue;
+      if (v.spec.class !== 'car') continue;
       const list = CAR_MODEL[v.type] || CAR_MODEL.car;
-      if (list[Math.abs(hash(v.id)) % list.length] !== 'sedan') continue;
+      const name = v.police ? 'police' : list[Math.abs(hash(v.id)) % list.length];
+      if (!cad[name]) continue;
       cadCars.add(v);
+      const p = Object.fromEntries(cad[name].map((q) => [q.mat, q.geo]));
+      const paint = v.police ? 0xf4f4f2 : v.color;
+      const list3 = [[p.paint, paint, PART.paint], [p.glass, 0x1d2633, PART.glass], [p.det, null]];
+      if (v.police) list3.push([new THREE.BoxGeometry(0.3, 0.05, 1.16).translate(-0.33, 1.465, 0), 0x2a2a2e]);
       const m = bodyMesh(v);
-      m.geometry = cached(`cad:${v.color}`, () => merged([[p.paint, v.color, PART.paint], [p.glass, 0x1d2633, PART.glass], [p.det, null]]));
-      m.scale.set(v.spec.length / 4.56, 1, v.spec.width / 1.82);
+      m.geometry = cached(`cad:${name}:${paint}`, () => merged(list3));
+      m.scale.set(v.spec.length / cad.size[name].L, 1, v.spec.width / cad.size[name].W);
     }
+    // The light bar sits on the new, lower roof.
+    for (const [v, bar] of policeLights)
+      if (cadCars.has(v))
+        bar.forEach((l, i) => {
+          l.position.set(-0.33 * (v.spec.length / cad.size.police.L), 1.54, i ? 0.3 : -0.3);
+          l.scale.set(0.7, 0.7, 1);
+        });
   }
   // For tests (B-058): the player's figures and the crowd's meshes.
   return { group, update, views, upgrade, player, poses: () => poses, crowd };
@@ -466,6 +476,8 @@ function carMaterial(lamps) {
         else if (vPart > 0.5) { metalnessFactor = 0.0; roughnessFactor = 0.7; }`,
       )
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif (vPart > 0.5 && vPart < 3.5) material.clearcoat = 0.0;')
+      // The sun's glint in the coat stays a glint: without a limit it floods the glow (D-064).
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(1.2));\nclearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(2.0));\nreflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, vec3(1.0));\nclearcoatSpecularIndirect = min(clearcoatSpecularIndirect, vec3(0.8));')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>

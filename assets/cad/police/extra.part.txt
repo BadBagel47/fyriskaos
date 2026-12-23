@@ -1,0 +1,9 @@
+partdown 2
+part "Roof letters" {
+  material "Steel sheet" (density: 7.85 g/cm3)
+  color "#1f4fae"
+  made by coat
+  sketch text_plan on xy(1436) { text = rect(334, 44, center: [-915, 470]) + rect(44, 164, center: [-770, 410]) + rect(195, 44, center: [-845, 350]) + rect(44, 164, center: [-921, 410]) + rect(334, 44, center: [-915, 265]) + rect(44, 164, center: [-770, 205]) + rect(334, 44, center: [-915, 145]) + rect(44, 164, center: [-1060, 205]) + rect(334, 44, center: [-915, 60]) + rect(44, 164, center: [-1060, 0]) + rect(334, 44, center: [-915, -205]) + rect(44, 164, center: [-770, -410]) + rect(189, 44, center: [-842, -350]) + rect(44, 164, center: [-915, -410]) + rect(189, 44, center: [-988, -470]) + rect(44, 164, center: [-1060, -410]) }
+  text = extrude(text_plan, 12)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

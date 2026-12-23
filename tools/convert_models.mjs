@@ -429,8 +429,8 @@ if (fs.existsSync(posed)) {
 if (Object.keys(people).length) report.push(`people.bin ${writeModels('people.bin', people)} bytes`);
 else report.push('people: posed humans missing, skipped');
 
-// List of the files, so the game only asks for what is there.
-const files = ['trees.bin', 'bikes.bin', 'people.bin'].filter((f) => fs.existsSync(path.join(OUT, f)) && (f !== 'people.bin' || Object.keys(people).length));
+// List of the files, so the game only asks for what is there (cad.bin: tools/convert_cad.mjs).
+const files = ['trees.bin', 'bikes.bin', 'people.bin', 'cad.bin'].filter((f) => fs.existsSync(path.join(OUT, f)) && (f !== 'people.bin' || Object.keys(people).length));
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ files }) + '\n');
 console.warn = quiet;
 console.log(report.join('\n'));
