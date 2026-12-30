@@ -135,7 +135,7 @@ const SKY_LIGHT = [
   [[0.084, 0.146, 0.214], [6.754, 4.697, 2.363], [1.207, 1.194, 1.06], [0.026, 0.021, 0.016], [1.116, 0.907, 0.649], [0.22, 0.284, 0.345]],
   [[0.046, 0.072, 0.094], [3.376, 1.641, 0.71], [0.468, 0.42, 0.398], [0.021, 0.017, 0.013], [0.562, 0.348, 0.235], [0.104, 0.126, 0.143]],
 ];
-const skyLight = { value: SKY_LIGHT[0].map((c) => new THREE.Vector3(...c)) };
+export const skyLight = { value: SKY_LIGHT[0].map((c) => new THREE.Vector3(...c)) };
 // dusk: 0 day to 1 evening; amount: the sky's strength at that time, for a map
 // of average light 1.
 export function setSkyLight(dusk, amount) {

@@ -15,6 +15,7 @@ import { sight, landmarkDown, seeThrough, withHouse, withLandmark, TILT } from '
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
 import { loadFacade, paneMaterial } from './facade.js';
+import { detailMaterial, firstGround, groundMaterial, loadGround } from './ground.js';
 import { loadLight, setLight, withBaked } from './light.js';
 import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
@@ -93,11 +94,10 @@ export async function createRenderer3d(container, game) {
   };
   TT('env', tq);
 
-  const matteGround = (p) => matte(p, true);
   const mats = {
-    asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, vary: 0.7, make: matteGround }),
-    slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, vary: 0.5, make: matteGround }),
-    grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matteGround }),
+    asphalt: groundMaterial('street', tex),
+    land: groundMaterial('land', tex),
+    details: detailMaterial(),
     wall: withHouse(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
     roof: withHouse(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
     leaf: seeThrough(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
@@ -124,6 +124,7 @@ export async function createRenderer3d(container, game) {
   Object.assign(mats, { leafV: seeThrough(matte({ vertexColors: true }), 4.5), vc: mats.solid });
 
   const map = game.map;
+  firstGround(map);
   const city = createCity(map, mats);
   scene.add(city.group);
   const landmarks = buildLandmarks(map, mats);
@@ -145,7 +146,7 @@ export async function createRenderer3d(container, game) {
     const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
     const col = new Float32Array(g.attributes.position.count * 3).fill(0.75);
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const m = new THREE.Mesh(g, mats.grass);
+    const m = new THREE.Mesh(g, L.worldMapped(tex.grass, 4, { vary: 0.8, make: matte }));
     m.position.set(x, 0.08, z);
     m.receiveShadow = true;
     outside.add(m);
@@ -415,7 +416,8 @@ export async function createRenderer3d(container, game) {
     river,
     // Load the CC0 models after the start and swap them in (D-048).
     async upgradeModels() {
-      const [, tt, lit] = await Promise.all([loadModels(), treeTextures(L.loadTexture), loadLight(renderer, map, L.loadTexture, (n) => new URL(`models/${n}`, document.baseURI).href)]);
+      const urlOf = (n) => new URL(`models/${n}`, document.baseURI).href;
+      const [, tt, lit] = await Promise.all([loadModels(), treeTextures(L.loadTexture), loadLight(renderer, map, L.loadTexture, urlOf), loadGround(renderer, L.loadTexture, urlOf)]);
       Object.assign(mats, { leafA: leafOf(tt.leafA), leafB: leafOf(tt.leafB), barkA: barkOf(tt.barkA), barkB: barkOf(tt.barkB) });
       if (lit) {
         baked = true;

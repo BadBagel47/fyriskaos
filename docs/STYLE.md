@@ -104,10 +104,10 @@ Begränsad: sex fasadfärger, tre takfärger, fasta färger för mark, metall oc
 
 ## Centrum (F-005, D-057)
 
-- **Karta:** OpenStreetMap, förenklad. Gatunätet vrids så att gatorna går rakt i bild; kameran pekar därför inte mot norr. Marken i rutor om 1 m; vägar, trottoarer, cykelbanor och gångar ritas som släta band längs mittlinjerna.
+- **Karta:** OpenStreetMap, förenklad. Gatunätet vrids så att gatorna går rakt i bild; kameran pekar därför inte mot norr. Marken väljs ur en bild av hela kartan med mjuka kanter (F-072): gräs, grusgångar, gatsten på gårdar, plattor på trottoarer och torg. Vägar, trottoarer och cykelbanor ritas som släta band längs mittlinjerna.
 - **Hus:** hus i en del får sadeltak eller mansardtak; stora delar av sammansatta kvarter får sadeltak, små delar platta tak (mörk papp eller plåt) med ventiler och takfönster. Södra väggen får alltid fönster. Butiker där kartan har affärer, kaféer eller restauranger: skyltfönster, markiser och blomlådor.
 - **Sikt:** se *Skymning* ovan: inga öppna eller mörka lådor där hus står i vägen.
-- **Gata:** röda cykelbanor vid gatukanten på större gator, kantsten, mittlinjer och övergångsställen vid korsningar, gatuskyltar, P-skyltar vid parkering, häckar och räcken där gräs möter trottoar.
+- **Gata:** röda cykelbanor vid gatukanten på större gator, kantsten i granit, lagningar, brunnar, galler vid kanten, löv, oljefläckar och vattenpölar, mittlinjer och övergångsställen vid korsningar, gatuskyltar, P-skyltar vid parkering, häckar och räcken där gräs möter trottoar.
 - **Landmärken:** efter kartans riktiga grundytor. Domkyrkan i rött tegel med högt mittskepp, sidoskepp, korsarmar, kor, två västtorn och kopparspiror, Slottet i laxrött med långlänga, södra länga och tre runda torn med kupoler, Gunillaklockan som ett rosa klocktorn med kopparhuv. Egna skyltar: Vårdcentral (vit hjärtsymbol på grönt, inget rött kors), Polis, Mackbaren, Punschbergs nation.
 - **Folk och markering:** fotgängare är CC0-figurer med olika tröjfärger; spelaren är 25 % större, har en pulserande orange ring och en orange markering över huvudet; pilen mot målet är orange.
 

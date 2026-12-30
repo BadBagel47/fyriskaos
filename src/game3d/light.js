@@ -27,42 +27,46 @@ export function setLight(dusk) {
   uniforms.uGlow.value.setRGB(1, 0.56, 0.24).multiplyScalar(0.1 + 6.4 * dusk);
 }
 
-// Loads the pictures and packs them into two; false when any is missing.
-export async function loadLight(renderer, map, loadTexture, urlOf) {
-  const names = ['sun-day', 'sun-eve', 'sky', 'glow', 'high-day', 'high-eve'];
-  const got = await Promise.all(names.map((n) => loadTexture(urlOf(`light/${n}.webp`))));
-  if (got.some((t) => !t)) return false;
+// Loads grey pictures and packs up to four into the channels of one texture,
+// row 0 = the north edge of the map. null when any is missing.
+export async function packed(renderer, loadTexture, urls) {
+  const got = await Promise.all(urls.map((u) => loadTexture(u)));
+  if (got.some((t) => !t)) return null;
   for (const t of got) {
     t.colorSpace = THREE.NoColorSpace;
     t.generateMipmaps = false;
     t.minFilter = THREE.LinearFilter;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   }
-  const pack = (list) => {
-    const { width, height } = list[0].image;
-    const target = new THREE.WebGLRenderTarget(width, height, { depthBuffer: false });
-    const mat = new THREE.ShaderMaterial({
-      uniforms: Object.fromEntries(list.map((t, i) => [`t${i}`, { value: t }])),
-      vertexShader: 'varying vec2 vAt;\nvoid main() { vAt = vec2(uv.x, 1.0 - uv.y); gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `${list.map((_, i) => `uniform sampler2D t${i};`).join('\n')}\nvarying vec2 vAt;\nvoid main() { gl_FragColor = vec4(${[0, 1, 2, 3].map((i) => (list[i] ? `texture2D(t${i}, vAt).r` : '0.0')).join(', ')}); }`,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-    quad.frustumCulled = false;
-    const was = renderer.getRenderTarget();
-    renderer.setRenderTarget(target);
-    renderer.render(quad, new THREE.Camera());
-    renderer.setRenderTarget(was);
-    mat.dispose();
-    quad.geometry.dispose();
-    for (const t of list) t.dispose();
-    return target.texture;
-  };
-  uniforms.uFlat.value = pack(got.slice(0, 4));
-  uniforms.uHigh.value = pack(got.slice(4));
+  const { width, height } = got[0].image;
+  const target = new THREE.WebGLRenderTarget(width, height, { depthBuffer: false });
+  const mat = new THREE.ShaderMaterial({
+    uniforms: Object.fromEntries(got.map((t, i) => [`t${i}`, { value: t }])),
+    vertexShader: 'varying vec2 vAt;\nvoid main() { vAt = vec2(uv.x, 1.0 - uv.y); gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `${got.map((_, i) => `uniform sampler2D t${i};`).join('\n')}\nvarying vec2 vAt;\nvoid main() { gl_FragColor = vec4(${[0, 1, 2, 3].map((i) => (got[i] ? `texture2D(t${i}, vAt).r` : '0.0')).join(', ')}); }`,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false;
+  const was = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  renderer.render(quad, new THREE.Camera());
+  renderer.setRenderTarget(was);
+  mat.dispose();
+  quad.geometry.dispose();
+  for (const t of got) t.dispose();
+  return target.texture;
+}
+
+export async function loadLight(renderer, map, loadTexture, urlOf) {
   uniforms.uMapSize.value.set(map.width, map.height);
+  const urls = (list) => list.map((n) => urlOf(`light/${n}.webp`));
+  const [flat, high] = await Promise.all([packed(renderer, loadTexture, urls(['sun-day', 'sun-eve', 'sky', 'glow'])), packed(renderer, loadTexture, urls(['high-day', 'high-eve']))]);
+  if (!flat || !high) return false;
+  uniforms.uFlat.value = flat;
+  uniforms.uHigh.value = high;
   return true;
 }
 

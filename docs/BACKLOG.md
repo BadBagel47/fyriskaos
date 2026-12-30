@@ -8,8 +8,6 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-077 | Medel | Pågår 2026-12-30 (session ccr-319e3a0a-gey2ih) | Mjuka kanter mellan gräs och plattor: i dag går kanten i trappsteg på en meter, vilket syns tydligt vid gångar och gräsmattor. Passar att göra tillsammans med F-072. |
-| F-072 | Medel | Pågår 2026-12-30 (session ccr-319e3a0a-gey2ih) | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
@@ -46,22 +44,21 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 Ögonblicksbild; varje agent bygger sitt eget förslag från backloggen.
 
 - Prioriterat för: ägarens önskemål först, sedan designdokumentets plan.
-- **A** – starkaste modellen, medel nivå – Levande mark
-  - F-072 – Slitage, lagningar, brunnar, löv och blöta fläckar i stället för upprepade plattor.
-- **B** – starkaste modellen, medel nivå – Snabbare start och fler modeller
+- **A** – starkaste modellen, medel nivå – Snabbare start och fler modeller
   - F-051 – Starten under 6 s på långsamt mobilnät (i dag cirka 9 s med centrum).
   - D-052 – Fler bilar och buskar från CC0-paketen.
-- **C** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
+- **B** – starkaste modellen, hög nivå – Levande stad och fler uppdrag
   - F-014 – Trafik i filer och trafikljus.
   - F-017 – Uppdragsgenerator med 1–4 steg och twist, med riktiga platser.
-- **D** – starkaste modellen, hög nivå – Två spelare
+- **C** – starkaste modellen, hög nivå – Två spelare
   - F-006, F-026, F-027, F-035 – co-op via network-kit, gemensam uppdragsstart, återanslutning, integritetstext.
-- Agentens förslag (inte beslutade av ägaren): D-077 (mjuka kanter mellan gräs och plattor)
 
 ## Klart
 
 | ID | Klart | Beskrivning |
 | --- | --- | --- |
+| F-072 | 2026-12-30 | Levande mark (v0.12.0): grusgångar, gatsten på gårdarna, slitage, lagningar, brunnar, galler, löv, oljefläckar, vattenpölar och kantsten i granit i stället för upprepade plattor. Cirka 20 % billigare att rita än förut på Låg och Medel. Bilder och mätningar: `docs/screenshots/mark/README.md`. Inte provat på telefon. |
+| D-077 | 2026-12-30 | Mjuka kanter mellan gräs och plattor i stället för trappsteg (agentens förslag, godkänt av ägaren). |
 | F-071 | 2026-12-30 | Förberäknat ljus (v0.11.0): husens skuggor, mörkret i gränder och hörn och ljuset från lyktor, skyltfönster och fönster är uträknat i förväg för hela kartan. Snyggare på alla nivåer, cirka 10–15 % billigare på Medel och Hög, några procent dyrare på Låg, som nu också har skuggor. Bilder och mätningar: `docs/screenshots/ljus/README.md`. Inte provat på telefon. |
 | D-070 | 2026-12-23 | Ny kamera (v0.10.0): 45° i stället för 33°, så att fasaderna syns. Hus framför spelaren sjunker ned i marken med taket kvar i stället för att bli mörka lådor. Ägaren valde variant A av tre, se `docs/screenshots/kamera/README.md`. Inte provat på telefon. |
 | B-074 | 2026-12-23 | Kajerna längs Fyrisån har murar av sten med krönsten och våt kant vid vattnet i stället för utdragna ränder. |

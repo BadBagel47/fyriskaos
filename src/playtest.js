@@ -36,6 +36,14 @@ const ITEMS = [
     ask: ['Ser gatorna mer levande ut?', 'Vad ser konstigt ut?'],
   },
   {
+    id: 'F-072',
+    title: 'Ny mark',
+    where: 'Mobilen, till fots och i bil',
+    steps: ['Gå genom parken vid Domkyrkan.', 'Kör längs en gata och titta på asfalten.', 'Gå in på en gård mellan husen.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Ser marken levande ut eller rörig?', 'Är något svårt att se på den?'],
+  },
+  {
     id: 'F-071',
     title: 'Nytt ljus',
     where: 'Mobilen, dag och kväll',

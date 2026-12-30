@@ -10,6 +10,7 @@ import * as P3 from '../stiltest/props3.js';
 import { treeKinds } from './trees.js';
 import { TILT, LEFT } from './sight.js';
 import { Panes } from './facade.js';
+import { Details } from './ground.js';
 import * as ST from './street.js';
 
 export const CHUNK = 64;
@@ -60,8 +61,8 @@ function chunkOf(x, z) {
 function newChunk() {
   return {
     asphalt: new Builder(),
-    slabs: new Builder(),
-    grass: new Builder(),
+    land: new Builder(), // all ground but the streets (F-072)
+    details: new Details(),
     wall: new Builder(),
     roof: new Builder(),
     trimB: new Builder(),
@@ -363,20 +364,20 @@ function protoOf(name, make) {
 
 // ---------- the city map (F-005): ground, houses and furniture per piece, built as you go ----------
 
-// Greedy rectangles of one ground type inside one piece of the map.
-function rects(map, type, x0, z0, x1, z1) {
+// Greedy rectangles of some ground types inside one piece of the map.
+function rects(map, types, x0, z0, x1, z1) {
   const { cells, width } = map;
   const w = x1 - x0;
   const used = new Uint8Array(w * (z1 - z0));
   const out = [];
   for (let z = z0; z < z1; z++)
     for (let x = x0; x < x1; x++) {
-      if (used[(z - z0) * w + (x - x0)] || cells[z * width + x] !== type) continue;
+      if (used[(z - z0) * w + (x - x0)] || !types.includes(cells[z * width + x])) continue;
       let xe = x;
-      while (xe + 1 < x1 && !used[(z - z0) * w + (xe + 1 - x0)] && cells[z * width + xe + 1] === type) xe++;
+      while (xe + 1 < x1 && !used[(z - z0) * w + (xe + 1 - x0)] && types.includes(cells[z * width + xe + 1])) xe++;
       let ze = z;
       grow: while (ze + 1 < z1) {
-        for (let k = x; k <= xe; k++) if (used[(ze + 1 - z0) * w + (k - x0)] || cells[(ze + 1) * width + k] !== type) break grow;
+        for (let k = x; k <= xe; k++) if (used[(ze + 1 - z0) * w + (k - x0)] || !types.includes(cells[(ze + 1) * width + k])) break grow;
         ze++;
       }
       for (let zz = z; zz <= ze; zz++) used.fill(1, (zz - z0) * w + (x - x0), (zz - z0) * w + (xe - x0) + 1);
@@ -447,6 +448,7 @@ function frontTopBox() {
 export function createCity(map, mats) {
   const G = map.G;
   const at = (x, z) => map.cellAt(x, z);
+  const at0 = at;
   const isStreet = (t) => t === G.road || t === G.sidewalk || t === G.bike;
   const group = new THREE.Group();
   const unit = frontTopBox();
@@ -456,7 +458,7 @@ export function createCity(map, mats) {
   const planOf = (x, z) => {
     const k = chunkOf(x, z);
     let p = plan.get(k);
-    if (!p) plan.set(k, (p = { parts: [], lamps: [], props: [], trees: [], paint: [], rails: [], strips: [], signs: [] }));
+    if (!p) plan.set(k, (p = { parts: [], lamps: [], props: [], trees: [], paint: [], rails: [], strips: [], signs: [], loose: [] }));
     return p;
   };
   map.buildings.forEach((b, i) => !b.landmark && planOf(b.x + b.w / 2, b.y + b.h / 2).parts.push([b, i]));
@@ -547,15 +549,69 @@ export function createCity(map, mats) {
       const seg = (off, w, y, col, layer, ext = e) => list.push([ax - ux * ext + nx * off, az - uz * ext + nz * off, bx + ux * ext + nx * off, bz + uz * ext + nz * off, w, y, col, layer]);
       if (r.foot) {
         if (r.kind === 'cycleway') seg(0, r.w, 0.128, 0xd0705c, 'asphalt');
-        else seg(0, r.w, 0.126, r.kind === 'pedestrian' ? 0xffffff : 0xe8d6b0, 'slabs');
+        else if (r.kind === 'pedestrian') seg(0, r.w, 0.126, 0xece6da, 'land');
         continue;
       }
       const side = r.kind === 'service' ? 1.2 : 3;
-      seg(0, r.w + side * 2 + 1, 0.124, 0xffffff, 'slabs', e + side);
+      seg(0, r.w + side * 2 + 1, 0.124, r.kind === 'service' ? 0xece6da : 0xffffff, 'land', e + side);
       seg(0, r.w, 0.13, 0xffffff, 'asphalt');
       if (r.bike) for (const sgn of [-1, 1]) seg(sgn * (r.w / 2 - 0.85), 1.7, 0.133, 0xd0705c, 'asphalt', e - 1);
-      for (const sgn of [-1, 1]) seg(sgn * (r.w / 2 + 0.12), 0.24, 0.15, 0xb4b0a8, 'trimB', 0);
+      // Kerbstones of granite, a stone at a time, not across other streets.
+      for (const sgn of [-1, 1]) {
+        const off = sgn * (r.w / 2 + 0.13);
+        const n = Math.max(1, Math.round(L / 1.6));
+        for (let q = 0; q < n; q++) {
+          const [s, t] = [(q / n) * L, ((q + 1) / n) * L - 0.03];
+          const [mx, mz] = [ax + (ux * (s + t)) / 2 + nx * (off + sgn * 0.75), az + (uz * (s + t)) / 2 + nz * (off + sgn * 0.75)];
+          if ([G.road, G.bike].includes(at(mx, mz))) continue;
+          list.push([ax + ux * s + nx * off, az + uz * s + nz * off, ax + ux * t + nx * off, az + uz * t + nz * off, 0.26, 0.17, [0xb9b3a8, 0xaea89e, 0xc4beb3][(q * 7 + k) % 3], 'trimB']);
+        }
+      }
     }
+  }
+  // Loose details on the ground (F-072): kind, which, x, z, turn, length, width, tint.
+  {
+    const L = rng(4127);
+    const put = (kind, x, z, rot, w, d, tint) => planOf(x, z).loose.push([kind, Math.floor(L() * 8), x, z, rot, w, d, tint]);
+    for (const r of map.roads.filter((q) => !q.foot && !q.bridge)) {
+      let far = 6 + L() * 14; // to the next one, along the street
+      let drain = 4 + L() * 8;
+      for (let k = 0; k + 1 < r.pts.length; k++) {
+        const [ax, az] = r.pts[k];
+        const [bx, bz] = r.pts[k + 1];
+        const len = Math.hypot(bx - ax, bz - az);
+        if (len < 0.5) continue;
+        const [ux, uz] = [(bx - ax) / len, (bz - az) / len];
+        const rot = -Math.atan2(uz, ux);
+        const at = (t, off) => [ax + ux * t - uz * off, az + uz * t + ux * off];
+        for (; far < len; far += 9 + L() * 16) {
+          const [x, z] = at(far, (L() - 0.5) * (r.w - 2.6));
+          const what = L();
+          if (what < 0.36) put('manhole', x, z, rot, 0.8, 0.8);
+          else if (what < 0.66) {
+            const s = 1.6 + L() * 2.6;
+            put('patch', x, z, rot + (L() < 0.3 ? Math.PI / 2 : 0), s, s * (0.5 + L() * 0.3), 0xd8d4d0);
+          } else put('oil', x, z, L() * 6, 1.3, 1.3);
+        }
+        far -= len;
+        for (; drain < len; drain += 19 + L() * 12)
+          for (const s of [-1, 1]) {
+            const [x, z] = at(drain, s * (r.w / 2 - 0.32));
+            if (at0(x, z) === G.road || at0(x, z) === G.bike) put('drain', x, z, rot, 0.62, 0.42);
+            // Leaves gather in the gutter.
+            if (L() < 0.55) put('leaves', ...at(drain + 2 + L() * 9, s * (r.w / 2 - 0.45)), L() * 6, 1.1 + L() * 0.8, 1 + L() * 0.5);
+          }
+        drain -= len;
+      }
+    }
+    for (const t of map.trees)
+      for (let k = 0; k < 5; k++) {
+        const a = L() * Math.PI * 2;
+        const d = t.canopy * (0.3 + L() * 0.9);
+        const s = 1 + L() * 1.1;
+        put('leaves', t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, L() * 6, s, s);
+      }
+    for (const c of map.spawns.cars) if (L() < 0.3) put('oil', c.x + (L() - 0.5), c.y + (L() - 0.5), L() * 6, 1.1, 1.1);
   }
   for (const br of map.bridges)
     for (let k = 0; k + 1 < br.pts.length; k++) {
@@ -583,24 +639,20 @@ export function createCity(map, mats) {
     const x1 = Math.min(map.width, x0 + CHUNK);
     const z1 = Math.min(map.height, z0 + CHUNK);
     const ch = newChunk();
-    const p = plan.get(key) || { parts: [], lamps: [], props: [], trees: [], paint: [], rails: [], strips: [], signs: [] };
+    const p = plan.get(key) || { parts: [], lamps: [], props: [], trees: [], paint: [], rails: [], strips: [], signs: [], loose: [] };
     if (x0 < map.width && z0 < map.height) {
-      for (const r of rects(map, G.road, x0, z0, x1, z1)) slabBox(ch.asphalt, r, 0.12, 0xffffff);
-      for (const r of rects(map, G.bike, x0, z0, x1, z1)) slabBox(ch.asphalt, r, 0.12, 0xd0705c);
-      for (const r of rects(map, G.sidewalk, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xffffff);
-      for (const r of rects(map, G.slab, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xece6da);
-      for (const r of rects(map, G.path, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.11, 0xe8d6b0);
-      for (const r of rects(map, G.deck, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xd9d4ca, -0.9);
-      // Under the houses.
-      for (const r of rects(map, G.building, x0, z0, x1, z1)) slabBox(ch.slabs, r, 0.12, 0xece6da);
-      for (const r of rects(map, G.grass, x0, z0, x1, z1)) slabBox(ch.grass, r, 0.1, 0xffffff);
+      // One surface; the ground map says what it is. The streets lie on top.
+      const land = [G.sidewalk, G.slab, G.path, G.building, G.grass, G.road, G.bike];
+      for (const r of rects(map, land, x0, z0, x1, z1)) slabBox(ch.land, r, 0.12, 0xece6da);
+      for (const r of rects(map, [G.deck], x0, z0, x1, z1)) slabBox(ch.land, r, 0.12, 0xd9d4ca, -0.9);
       quays(ch, x0, z0, x1, z1);
       yield;
       hedges(ch, x0, z0, x1, z1);
       yield;
     }
     for (const [ax, az, bx, bz, w, y, col, layer] of p.strips) along(ch[layer], ax, az, bx, bz, y - 0.02, w, 0.04, col);
-    for (const [ax, az, bx, bz, w] of p.paint) along(ch.slabs, ax, az, bx, bz, 0.138, w, 0.02, 0xffffff);
+    for (const [ax, az, bx, bz, w] of p.paint) along(ch.land, ax, az, bx, bz, 0.138, w, 0.02, 0xffffff);
+    for (const q of p.loose) if (at(q[2], q[3]) !== G.water && at(q[2], q[3]) !== G.building) ch.details.add(...q);
     for (const [ax, az, bx, bz] of p.rails) {
       along(ch.trimB, ax, az, bx, bz, -0.4, 0.5, 1.1, 0x8a8278); // stone edge of the bridge
       const L = Math.hypot(bx - ax, bz - az);
@@ -646,7 +698,7 @@ export function createCity(map, mats) {
     const wet = (x, z) => at(x + 0.5, z + 0.5) === G.water;
     const wall = (ax, az, bx, bz, nx, nz) => {
       const len = Math.hypot(bx - ax, bz - az);
-      const put = (t, h, y, c, more = 0) => ch.slabs.add(new THREE.BoxGeometry(nx ? t : len + more, h, nz ? t : len + more), c, m4((ax + bx) / 2 + nx * (t / 2 - 0.02), y, (az + bz) / 2 + nz * (t / 2 - 0.02)));
+      const put = (t, h, y, c, more = 0) => ch.land.add(new THREE.BoxGeometry(nx ? t : len + more, h, nz ? t : len + more), c, m4((ax + bx) / 2 + nx * (t / 2 - 0.02), y, (az + bz) / 2 + nz * (t / 2 - 0.02)));
       put(0.12, 1.1, -0.5, 0xb4aca0);
       put(0.15, 0.22, -0.78, 0x5c5c50); // wet at the waterline
       put(0.24, 0.2, 0.08, 0xe6e0d4, 0.24);
@@ -739,8 +791,8 @@ export function createCity(map, mats) {
       meshes.push(m);
     };
     add(built(ch.asphalt), mats.asphalt, false);
-    add(built(ch.slabs), mats.slabs, false);
-    add(built(ch.grass), mats.grass, false);
+    add(built(ch.land), mats.land, false);
+    add(ch.details.mesh(mats.details), null, false);
     add(built(ch.hedge), mats.hedge);
     add(withPlaces(ch, 'wall', built(ch.wall)), mats.wall);
     add(withPlaces(ch, 'roof', built(ch.roof)), mats.roof);
