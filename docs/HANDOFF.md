@@ -6,7 +6,8 @@ Läs det här först, sedan `AGENTS.md` (hänvisning till agentreglerna) och `do
 
 - **Agentregler:** v1.19 (2026-12-23; anpassat 2026-12-23), https://raw.githubusercontent.com/BadBagel47/agent-rules/main/AGENTS.md . Repot har följt reglerna sedan 2026-11-17 (v1.11). v1.13–v1.14: oavslutad kod går till en arbetsgren, aldrig main; trasig sajt återställs med en revert-commit; webbprojekt läser också WEB.md (webbgrunder, kräver ägarens klartecken); gamla helt sammanslagna arbetsgrenar tas bort vid sessionsstart; installation och anpassning flyttade till SETUP.md. v1.19: inget ändras utan "Kör" eller "Direkt".
 - **Väntande anpassning (Pending adaptation):**
-  - Påminnelsen om klartecken (v1.19, SETUP.md punkt 2: `.claude/settings.json` från mallen, och `CLAUDE.md` med `@AGENTS.md`) väntar på ägarens godkännande: molnmiljöns säkerhetsspärr stoppade den 2026-12-23.
+  - Pekarfilen `CLAUDE.md` (bara raden `@AGENTS.md`, SETUP.md punkt 2) väntar på att ägaren lägger in den via GitHub: molnmiljöns säkerhetsspärr stoppade agenten 2026-12-23. Påminnelsen i `.claude/settings.json` behövs inte längre (agentreglerna v1.22, AR-060).
+  - Resten av v1.20–v1.22 gås igenom vid nästa körning.
   - Webbgrunderna (WEB.md, v1.18) är införda 2026-12-22 (F-067).
   - Säkerhetsinställningar (kollade 2026-12-22): Dependabot (inga larm), hemlighetsskanning och pushskydd är på. CodeQL (kodskanning) är på sedan 2026-12-22 (ägaren).
 - Inventory: 2026-11-17
