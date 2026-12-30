@@ -8,8 +8,8 @@ ID: en löpande serie, B- bugg, F- funktion, D- planering/design. Prioritet: Hö
 
 | ID | Prio | Status | Beskrivning |
 | --- | --- | --- | --- |
-| D-077 | Medel | Agentens förslag | Mjuka kanter mellan gräs och plattor: i dag går kanten i trappsteg på en meter, vilket syns tydligt vid gångar och gräsmattor. Passar att göra tillsammans med F-072. |
-| F-072 | Medel | Öppen | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
+| D-077 | Medel | Pågår 2026-12-30 (session ccr-319e3a0a-gey2ih) | Mjuka kanter mellan gräs och plattor: i dag går kanten i trappsteg på en meter, vilket syns tydligt vid gångar och gräsmattor. Passar att göra tillsammans med F-072. |
+| F-072 | Medel | Pågår 2026-12-30 (session ccr-319e3a0a-gey2ih) | Levande mark: en egen markbild per kvarter med slitage, lagningar, brunnar, löv, blöta fläckar och kantsten i stället för upprepade plattor. |
 | F-051 | Medel | Öppen | Snabbare start på långsamt mobilnät: i dag cirka 9 s med centrum och 4× strypt processor (mål under 6 s). Förslag: tätare modellfiler, bygga staden i bitar efter första bilden. |
 | D-052 | Låg | Öppen | Fler CC0-modeller i spelet: fler bilar från Quaternius eller Kenney (finns i `assets/cc0/`) och buskar. |
 | F-010 | Medel | Öppen | Seed: hela staden utgår från ett startnummer, så att båda spelarna får exakt samma stad. |
