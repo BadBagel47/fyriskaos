@@ -7,6 +7,7 @@
 //     and water reflect the evening sky;
 //   - Fyrisån as a mirror (High only, and only while the river is on screen).
 
+import { bakedLight } from './light.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { FullScreenQuad } from '../../vendor/three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from '../../vendor/three/addons/postprocessing/UnrealBloomPass.js';
@@ -146,9 +147,9 @@ export function setSkyLight(dusk, amount) {
     v.set(...[0, 1, 2].map((q) => at(i, q) * (1 - k) + at(i + 1, q) * k));
   });
 }
-// A matt material lit by the sun, the sky table and the hemisphere light.
-// sky: how much of the sky's light it takes.
-export function matte(params = {}, sky = 1) {
+// A matt material lit by the sun, the sky table, the hemisphere light and the
+// baked light (F-071). ground: flat ground.
+export function matte(params = {}, ground = false) {
   const m = new THREE.MeshLambertMaterial(params);
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSky = skyLight;
@@ -158,11 +159,12 @@ export function matte(params = {}, sky = 1) {
       {
         vec3 wn = inverseTransformDirection(normal, viewMatrix);
         vec3 w2 = wn * wn;
-        irradiance += ${(Math.PI * sky).toFixed(4)} * (w2.x * (wn.x > 0.0 ? uSky[0] : uSky[1]) + w2.y * (wn.y > 0.0 ? uSky[2] : uSky[3]) + w2.z * (wn.z > 0.0 ? uSky[4] : uSky[5]));
+        irradiance += ${Math.PI.toFixed(4)} * (w2.x * (wn.x > 0.0 ? uSky[0] : uSky[1]) + w2.y * (wn.y > 0.0 ? uSky[2] : uSky[3]) + w2.z * (wn.z > 0.0 ? uSky[4] : uSky[5]));
       }`,
     );
+    bakedLight(sh, ground);
   };
-  m.customProgramCacheKey = () => `matte${sky}`;
+  m.customProgramCacheKey = () => `matte${ground}`;
   return m;
 }
 

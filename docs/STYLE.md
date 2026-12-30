@@ -99,6 +99,7 @@ Begränsad: sex fasadfärger, tre takfärger, fasta färger för mark, metall oc
 - **Skymning:** hus mellan kameran och spelaren sjunker ned i marken tills översta våningen och ett plattare tak är kvar. Landmärken sjunker bara när de skulle skymma spelaren. Träd i vägen blir glest genomskinliga. Skuggorna ritas efter husens riktiga höjd.
 - **Hus:** byggs från kartans tomter. Fasader mot söder, öster och väster får fönster (norrsidan syns aldrig från kameran), utom väggar närmare än 3 m från grannhuset. Fönster och fasaddetaljer är instansade lådor med färg per låda.
 - **Modeller:** träd, cyklar och spelaren är CC0-modeller från Quaternius (se `CREDITS.md`). Lövens färg är något mörkare och grönare än i originalbilderna, så att de inte blir gula i kvällssolen. Spelaren har orange tröja.
+- **Ljus (F-071):** uträknat i förväg. Mörkare i gränder, hörn och intill väggar, dock aldrig helt svart. Lyktor och skyltfönster ger varmt ljus på mark och nedre delen av väggarna.
 - **Kväll (F-039, F-061):** solen sjunker och blir orange, himmelsljuset blir svagare och blåare, lyktornas sken och de tända fönstren blir starkare och glöder, och spelarens fordon får strålkastare och bakljus.
 
 ## Centrum (F-005, D-057)

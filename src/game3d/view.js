@@ -15,6 +15,7 @@ import { sight, landmarkDown, seeThrough, withHouse, withLandmark, TILT } from '
 import { eveningLevel } from '../daylight.js';
 import { treeTextures, loadModels } from './load.js';
 import { loadFacade, paneMaterial } from './facade.js';
+import { loadLight, setLight, withBaked } from './light.js';
 import { createPost, createSkyEnv, createRiver, matte, setSkyLight } from './effects.js';
 
 // Average light of the sky map (linear, over all directions) by day and in the evening.
@@ -92,10 +93,11 @@ export async function createRenderer3d(container, game) {
   };
   TT('env', tq);
 
+  const matteGround = (p) => matte(p, true);
   const mats = {
-    asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, vary: 0.7, make: matte }),
-    slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, vary: 0.5, make: matte }),
-    grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matte }),
+    asphalt: L.worldMapped(tex.asphalt, 6, { vertexColors: true, vary: 0.7, make: matteGround }),
+    slabs: L.worldMapped(tex.slabs, 4, { vertexColors: true, vary: 0.5, make: matteGround }),
+    grass: L.worldMapped(tex.grass, 4, { vertexColors: true, vary: 0.8, make: matteGround }),
     wall: withHouse(L.worldMapped(tex.plaster, 5, { vertexColors: true, vary: 0.6, make: matte })),
     roof: withHouse(L.worldMapped(tex.roof, 0.7, { vertexColors: true, vary: 0.9, make: matte })),
     leaf: seeThrough(L.worldMapped(tex.foliage, 3.6, { vertexColors: true, triplanar: true, mapNormal: true, make: matte }), 4.5),
@@ -103,9 +105,9 @@ export async function createRenderer3d(container, game) {
     wood: seeThrough(matte({ vertexColors: true }), 4.5),
     plain: withHouse(matte({ vertexColors: true })),
     solid: matte({ vertexColors: true }),
-    paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    paint: matte({ vertexColors: true, color: 0xe6e3dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, true),
     trimI: withHouse(matte({})),
-    paneI: withHouse(mirrorSky(paneMaterial(litLevel))),
+    paneI: withHouse(mirrorSky(withBaked(paneMaterial(litLevel)))),
     lantern: new THREE.MeshBasicMaterial({ color: 0xfff0c8 }),
     // Halos at the lanterns, lit in the evening (F-059).
     halo: new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -133,7 +135,7 @@ export async function createRenderer3d(container, game) {
   // Water under the whole map (land covers it except in the river) and
   // flat ground outside the map.
   // Low and Medium: the water reflects the sky map only (F-062).
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(map.width + 40, map.height + 40).rotateX(-Math.PI / 2), mirrorSky(new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.6 })));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(map.width + 40, map.height + 40).rotateX(-Math.PI / 2), mirrorSky(withBaked(new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.6 }), true)));
   water.position.set(map.width / 2, -0.85, map.height / 2);
   water.receiveShadow = true;
   scene.add(water);
@@ -149,16 +151,6 @@ export async function createRenderer3d(container, game) {
     outside.add(m);
   }
   scene.add(outside);
-
-  // Light pools under the lamps (stronger in the evening).
-  const glowMat = new THREE.MeshBasicMaterial({ map: L.glowTex(), color: 0xffc070, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3 });
-  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glowMat, map.lamps.length);
-  map.lamps.forEach((l, i) => {
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(l.x + (l.ax || 0) * 1.1, 0.14, l.y + (l.ay || 0) * 1.1), new THREE.Quaternion(), new THREE.Vector3(7, 1, 7));
-    pools.setMatrixAt(i, m);
-  });
-  pools.renderOrder = 2;
-  scene.add(pools);
 
   const ents = createEntities(game, mats, mirrorSky);
   scene.add(ents.group);
@@ -185,6 +177,7 @@ export async function createRenderer3d(container, game) {
   let quality = '';
   let scale = 1; // finer steps between the levels: the resolution (B-069)
   let shadowAge = 0;
+  let baked = false; // with the baked light only what moves casts a real shadow (F-071)
   function setQuality(q, s = 1) {
     const Q = QUALITY[q];
     scale = s;
@@ -298,10 +291,11 @@ export async function createRenderer3d(container, game) {
     const sc = sun.shadow.camera;
     sc.left = -across;
     sc.right = across;
-    sc.top = Math.ceil(across * se + 34 * ce);
+    const tallest = baked ? 4 : 34; // of what casts a real shadow
+    sc.top = Math.ceil(across * se + tallest * ce);
     sc.bottom = -Math.ceil(across * se + 3);
-    // Houses up to this far towards the sun cast shadows onto the screen.
-    const reach = 60 + 100 * ce * ce;
+    // Things up to this far towards the sun cast shadows onto the screen.
+    const reach = 60 + (baked ? 40 : 100) * ce * ce;
     sc.near = 1;
     sc.far = reach + across * 2 + 40;
     sc.updateProjectionMatrix();
@@ -336,7 +330,7 @@ export async function createRenderer3d(container, game) {
       renderer.toneMappingExposure = 1.15 - 0.1 * night;
       // The sky map in five steps from day to evening, made ahead.
       setSky(night);
-      glowMat.opacity = 0.08 + 0.4 * night;
+      setLight(night);
       // Strong lights are above the glow's threshold in the evening (F-059):
       // lit windows about 2×, lamps about 8× the threshold (linear HDR).
       litLevel.value = 0.1 + 5 * night;
@@ -415,13 +409,19 @@ export async function createRenderer3d(container, game) {
     skyEnv,
     city,
     landmarks,
+    sun: SUN,
     ents,
     post,
     river,
     // Load the CC0 models after the start and swap them in (D-048).
     async upgradeModels() {
-      const [, tt] = await Promise.all([loadModels(), treeTextures(L.loadTexture)]);
+      const [, tt, lit] = await Promise.all([loadModels(), treeTextures(L.loadTexture), loadLight(renderer, map, L.loadTexture, (n) => new URL(`models/${n}`, document.baseURI).href)]);
       Object.assign(mats, { leafA: leafOf(tt.leafA), leafB: leafOf(tt.leafB), barkA: barkOf(tt.barkA), barkB: barkOf(tt.barkB) });
+      if (lit) {
+        baked = true;
+        city.setBaked();
+        for (const m of landmarks.group.children) m.castShadow = false;
+      }
       city.rebuildTrees();
       ents.upgrade();
       await warmUp();

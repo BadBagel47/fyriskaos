@@ -36,12 +36,12 @@ const ITEMS = [
     ask: ['Ser gatorna mer levande ut?', 'Vad ser konstigt ut?'],
   },
   {
-    id: 'F-061',
-    title: 'Kvällsljus och glöd',
-    where: 'Mobilen, grafik Medel och Hög',
-    steps: ['Kör längs en gata med lyktor.', 'Kör över en bro och titta ner i ån.', 'Byt till Hög under Inställningar och titta på ån igen.'],
-    links: [['Kväll', at('kvall')], ['Dag', at()]],
-    ask: ['Är det lätt att se vart du kör på kvällen?', 'Är något för mörkt, för ljust eller för orange?', 'Flyter det på Medel och på Hög?'],
+    id: 'F-071',
+    title: 'Nytt ljus',
+    where: 'Mobilen, dag och kväll',
+    steps: ['Kör längs en butiksgata på dagen.', 'Öppna länken för kvällen och kör samma gata.', 'Kör in i en trång gränd och under en lykta.'],
+    links: [['Dag', at()], ['Kväll', at('kvall')]],
+    ask: ['Är det lätt att se vart du kör på kvällen?', 'Är något för mörkt eller för ljust?', 'Flyter det bättre, sämre eller lika?'],
   },
   {
     id: 'B-058',

@@ -723,6 +723,7 @@ export function createCity(map, mats) {
     geo.setAttribute('sink', o.isInstancedMesh ? new THREE.InstancedBufferAttribute(a, 4) : new THREE.BufferAttribute(a, 4));
     return o;
   };
+  let baked = false; // the shadows of all that stands still are baked (F-071)
   const live = new Map(); // key -> { meshes, trees }
   const building = new Map(); // key -> generator
   const built = (B) => (B.pos.length ? B.build({ outline: false }) : null);
@@ -731,7 +732,8 @@ export function createCity(map, mats) {
     const add = (geo, mat, cast = true, receive = true) => {
       if (!geo) return;
       const m = geo.isInstancedMesh ? geo : new THREE.Mesh(geo, mat);
-      m.castShadow = cast;
+      m.castShadow = cast && !baked;
+      m.userData.solid = cast || mat === mats.plain; // stands up: counts in the baked light (F-071)
       m.receiveShadow = receive;
       group.add(m);
       meshes.push(m);
@@ -806,8 +808,9 @@ export function createCity(map, mats) {
         const im = new THREE.InstancedMesh(geo, mat, list.length);
         list.forEach((mm, i) => im.setMatrixAt(i, mm));
         im.computeBoundingSphere();
-        im.castShadow = true;
+        im.castShadow = !baked;
         im.receiveShadow = true;
+        im.userData.solid = im.userData.tree = true;
         group.add(im);
         entry.trees.push(im);
       }
@@ -862,6 +865,11 @@ export function createCity(map, mats) {
     update,
     get pieces() {
       return live.size;
+    },
+    // The baked light has arrived: nothing here casts a real shadow any more.
+    setBaked() {
+      baked = true;
+      for (const m of group.children) m.castShadow = false;
     },
     // CC0 trees arrive after the start (D-048).
     rebuildTrees() {

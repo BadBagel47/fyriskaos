@@ -88,7 +88,7 @@ const fail = (msg) => {
     await panel.waitFor({ timeout: 20000 }).catch(() => fail('no Playtest panel with a tester link'));
     if (t.page.url().includes('nk-tester')) fail('the tester link stays in the address');
     if (shots) await t.page.screenshot({ path: path.join(shots, 'playtest-1.png') });
-    await panel.getByText('Kvällsljus och glöd').tap();
+    await panel.getByText('Nytt ljus').tap();
     // Typing in the panel must not steer the game.
     const at = await t.page.evaluate(() => [window.__fyriskaos.game.player.x, window.__fyriskaos.game.player.y]);
     await panel.locator('textarea').first().tap();
@@ -106,7 +106,7 @@ const fail = (msg) => {
     if (!rep) fail('no report was sent');
     else {
       const text = rep.body.toString();
-      for (const need of ['F-061', 'Snyggt', '"kvall":1', '"uppdrag"', '"grafik":"low (low)"', '"version":"']) if (!text.includes(need)) fail(`the report lacks ${need}: ${text.slice(0, 900)}`);
+      for (const need of ['F-071', 'Snyggt', '"kvall":1', '"uppdrag"', '"grafik":"low (low)"', '"version":"']) if (!text.includes(need)) fail(`the report lacks ${need}: ${text.slice(0, 900)}`);
     }
     const pic = t.got.sent.find((q) => q.what === 'image');
     // A blank picture of this size is about 3 kB as JPEG; a real one far more.

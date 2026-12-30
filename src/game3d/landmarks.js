@@ -74,6 +74,7 @@ export function buildLandmarks(map, mats) {
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = true;
       m.receiveShadow = true;
+      m.userData.solid = true;
       group.add(m);
     }
     marks.push([...high].map(([key, h]) => [...key.split(',').map((v) => v * 3), h]));

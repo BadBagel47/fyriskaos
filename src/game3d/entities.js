@@ -9,6 +9,7 @@ import { carParts, MODELS } from '../stiltest/rich.js';
 import * as L from '../stiltest/look.js';
 import { people, getLoaded, playerWalk } from './models.js';
 import { matte } from './effects.js';
+import { withBaked } from './light.js';
 import { walkMaterial, walkDepthMaterial, stepRate, stepAmount } from './walk.js';
 
 const CAR_MODEL = { small: ['hatch'], car: ['sedan', 'estate', 'sedan'], sport: ['sport'] };
@@ -486,5 +487,5 @@ function carMaterial(lamps) {
       );
   };
   m.customProgramCacheKey = () => 'carpaint';
-  return m;
+  return withBaked(m);
 }
